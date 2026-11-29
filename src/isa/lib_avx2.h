@@ -75,6 +75,34 @@ namespace misa77
 #endif
         }
 
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `((j'th lane) >> shift) == v`.
+        [[gnu::always_inline]]
+        static inline uint32_t eqmask8(const uint32_t* row, uint32_t v, uint32_t shift)
+        {
+            const __m256i slots = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(row));
+            const __m256i shifted = _mm256_srl_epi32(slots, _mm_cvtsi32_si128(int(shift)));
+            const __m256i eq = _mm256_cmpeq_epi32(shifted, _mm256_set1_epi32(int(v)));
+            // one bit per u32 lane
+            return static_cast<uint32_t>(_mm256_movemask_ps(_mm256_castsi256_ps(eq)));
+        }
+
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Does `row[1..7] = row[0..6]`, `row[0] = v`.
+        [[gnu::always_inline]]
+        static inline void rowpush8(uint32_t* row, uint32_t v)
+        {
+            // byte shifts don't cross the 128-bit halves in AVX2, so we do the two halves by hand
+            __m128i* const r = reinterpret_cast<__m128i*>(row);
+            const __m128i lo = _mm_loadu_si128(r), hi = _mm_loadu_si128(r + 1);
+
+            // hi = [lo[3], hi[0], hi[1], hi[2]]
+            _mm_storeu_si128(r + 1, _mm_or_si128(_mm_slli_si128(hi, 4), _mm_srli_si128(lo, 12)));
+
+            // lo = [v, lo[0], lo[1], lo[2]]
+            _mm_storeu_si128(r, _mm_or_si128(_mm_slli_si128(lo, 4), _mm_cvtsi32_si128(int(v))));
+        }
+
         // AVX2 kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;

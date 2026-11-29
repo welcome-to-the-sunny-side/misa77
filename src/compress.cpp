@@ -7,6 +7,7 @@
 #include "misa77/misa77.h"
 
 #include <cstdint>
+#include <exception>
 
 namespace misa77
 {
@@ -34,15 +35,23 @@ namespace misa77
         if (src_size > max_src_size)
             return 0;
 
+        // compressors use stdlib stuff that may throw an std::exception (std::vector etc)
+        try
+        {
 #if defined(__x86_64__)
-        if (__builtin_cpu_supports("avx2"))
-            return compress_avx2(src, src_size, dst, dst_cap, cfg);
-        return compress_sse2(src, src_size, dst, dst_cap, cfg);
+            if (__builtin_cpu_supports("avx2"))
+                return compress_avx2(src, src_size, dst, dst_cap, cfg);
+            return compress_sse2(src, src_size, dst, dst_cap, cfg);
 #elif defined(__aarch64__)
-        // NEON is guaranteed on Aarch64
-        return compress_neon(src, src_size, dst, dst_cap, cfg);
+            // NEON is guaranteed on Aarch64
+            return compress_neon(src, src_size, dst, dst_cap, cfg);
 #else
-        return compress_portable(src, src_size, dst, dst_cap, cfg);
+            return compress_portable(src, src_size, dst, dst_cap, cfg);
 #endif
+        }
+        catch (const std::exception&)
+        {
+            return 0;
+        }
     }
 } // namespace misa77

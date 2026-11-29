@@ -79,6 +79,26 @@ namespace misa77
             return vector_width;
         }
 
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `((j'th lane) >> shift) == v`.
+        [[gnu::always_inline]]
+        static inline uint32_t eqmask8(const uint32_t* row, uint32_t v, uint32_t shift)
+        {
+            uint32_t mask = 0;
+            for (uint32_t j = 0; j < 8; ++j)
+                mask |= uint32_t((row[j] >> shift) == v) << j;
+            return mask;
+        }
+
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Does `row[1..7] = row[0..6]`, `row[0] = v`.
+        [[gnu::always_inline]]
+        static inline void rowpush8(uint32_t* row, uint32_t v)
+        {
+            memmove(row + 1, row, 7 * sizeof(uint32_t));
+            row[0] = v;
+        }
+
         // no portable kernels duh
         static constexpr bool has_light_kernel = false;
         static constexpr bool has_heavy_kernel = false;

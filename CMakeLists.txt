@@ -17,7 +17,10 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Default build type" FORCE)
 endif()
 
-# Pass -DMISA77_MARCH=native for a maximal build run on the same machine.
+# MISA77_MARCH is the -march for the ISA-independent files (the dispatchers and the CLI) and
+# the base for the AVX2 file. The default is the architecture's baseline, so that one binary
+# runs on every 64-bit x86 / ARMv8 CPU and picks its code path at run time.
+# -DMISA77_MARCH=native builds for the build machine only, and the result may not run elsewhere.
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
     set(MISA77_MARCH_DEFAULT "x86-64")
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
@@ -30,6 +33,7 @@ set(MISA77_MARCH "${MISA77_MARCH_DEFAULT}" CACHE STRING "-march for the misa77 d
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
+# Headers are listed so that IDEs index them, only the .cpp (and .S) files are compiled.
 add_library(misa77
     src/codebook.h
     src/format.h
@@ -49,7 +53,9 @@ add_library(misa77
     src/decompressor_zoo/entropy_safe_kernels/aarch64.inc
     src/entropy/huffman_decoder.h
     src/entropy/huffman_encoder.h
+    src/entropy/block_coder.h
     src/entropy/bt_finder.h
+    src/entropy/hash_tables.h
     src/entropy/stride_estimator.h
     src/decompress_dispatch.h
     src/compressor_zoo/light_blitz_cimpl.h
@@ -59,11 +65,12 @@ add_library(misa77
     src/compressor_zoo/light_optimal_cimpl.h
     src/compressor_zoo/heavy_optimal_cimpl.h
     src/compressor_zoo/entropy_optimal_cimpl.h
+    src/compressor_zoo/entropy_fast_cimpl.h
     src/compress_dispatch.h
     src/compress.cpp
     src/decompress.cpp
-    src/isa/lib_avx2.h
     src/isa/lib_sse2.h
+    src/isa/lib_avx2.h
     src/isa/lib_neon.h
     src/isa/lib_portable.h
     src/isa/target_portable.cpp
@@ -85,17 +92,32 @@ if(MISA77_MARCH)
     target_compile_options(misa77 PRIVATE -march=${MISA77_MARCH})
 endif()
 
-# The AVX2/SSE2 codec TUs use x86 intrinsics, so they build only on 64-bit x86,
-# each pinned to its own ISA. These pins are independent of MISA77_MARCH so the
-# fallbacks stay genuine: a non-AVX2 CPU must be able to run the SSE2/portable
-# path, so it must not inherit -mavx2/-march=native. (For the same reason, do NOT
-# enable LTO on this library).
+# x86-64 picks its code path at run time. The codecs are compiled once per ISA, one file each,
+# and compress.cpp / decompress.cpp choose between them from CPUID:
+#   target_avx2.cpp      MISA77_MARCH plus -mavx2
+#   target_sse2.cpp      pinned to -march=x86-64
+#   target_portable.cpp  pinned to -march=x86-64 (no intrinsics)
+# The pins ignore MISA77_MARCH on purpose, as a CPU without AVX2 must be able to run the SSE2
+# and portable paths.
+#
+# !!! DO NOT REORDER: each SSE2 file must stay ABOVE its AVX2 file in target_sources below. !!!
+#
+# Code that is not specific to one ISA (inline helpers, std::vector members, ...) is compiled
+# in every one of these files under the same symbol name. The linker keeps a single copy,
+# taken from the object it loads first, and every path then calls that copy. With an AVX2
+# file first, the SSE2 path calls AVX2 code and dies with SIGILL on a CPU without AVX2.
+# With the SSE2 file first, the copy kept is baseline code, which every path can run.
+#
+# For the same reason:
+#   - do NOT enable LTO for this library;
+#   - a build that does not use this file must also put target_sse2 (or target_portable)
+#     ahead of target_avx2 on its link line or in its archive.
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
     target_sources(misa77 PRIVATE
-        src/isa/target_avx2.cpp
         src/isa/target_sse2.cpp
-        src/experimental/isa/etarget_avx2.cpp
-        src/experimental/isa/etarget_sse2.cpp)
+        src/isa/target_avx2.cpp
+        src/experimental/isa/etarget_sse2.cpp
+        src/experimental/isa/etarget_avx2.cpp)
     set_source_files_properties(
         src/isa/target_avx2.cpp src/experimental/isa/etarget_avx2.cpp
         PROPERTIES COMPILE_OPTIONS "-mavx2")
@@ -104,6 +126,8 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
         src/experimental/isa/etarget_sse2.cpp src/experimental/isa/etarget_portable.cpp
         PROPERTIES COMPILE_OPTIONS "-march=x86-64")
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
+    # NEON is part of the AArch64 baseline, so there is no run-time choice here: the NEON
+    # path is always used. Pinned like the x86 fallbacks.
     target_sources(misa77 PRIVATE src/isa/target_neon.cpp)
     set_source_files_properties(
         src/isa/target_neon.cpp src/isa/target_portable.cpp
@@ -112,7 +136,7 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
 endif()
 
 # Hand-written assembly decode kernels. On by default and used wherever one exists for the
-# target; everywhere else (and with -DMISA77_ASM=OFF) the C++ decoders are used.
+# target. If either `-DMISA77_ASM=OFF` or a kernel isn't present, C++ decoders are used.
 # Currently: x86-64 ELF targets and AArch64 ELF / Mach-O targets, with a GNU-style compiler driver.
 option(MISA77_ASM "Use the assembly decode kernels where available" ON)
 set(MISA77_ASM_ACTIVE OFF)

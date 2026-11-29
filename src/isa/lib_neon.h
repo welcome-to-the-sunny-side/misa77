@@ -88,6 +88,38 @@ namespace misa77
             return vector_width;
         }
 
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `((j'th lane) >> shift) == v`.
+        [[gnu::always_inline]]
+        static inline uint32_t eqmask8(const uint32_t* row, uint32_t v, uint32_t shift)
+        {
+            // a left shift by a negative count is a right shift
+            const int32x4_t cnt = vdupq_n_s32(-int32_t(shift));
+            const uint32x4_t want = vdupq_n_u32(v);
+            const uint32x4_t eq0 = vceqq_u32(vshlq_u32(vld1q_u32(row), cnt), want);
+            const uint32x4_t eq1 = vceqq_u32(vshlq_u32(vld1q_u32(row + 4), cnt), want);
+
+            // NEON has no movemask, so we keep bit `j` in lane `j` and add the lanes up
+            static const uint32_t bit[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+            const uint32x4_t hit0 = vandq_u32(eq0, vld1q_u32(bit));
+            const uint32x4_t hit1 = vandq_u32(eq1, vld1q_u32(bit + 4));
+            return vaddvq_u32(vorrq_u32(hit0, hit1));
+        }
+
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Does `row[1..7] = row[0..6]`, `row[0] = v`.
+        [[gnu::always_inline]]
+        static inline void rowpush8(uint32_t* row, uint32_t v)
+        {
+            const uint32x4_t lo = vld1q_u32(row), hi = vld1q_u32(row + 4);
+
+            // hi = [lo[3], hi[0], hi[1], hi[2]]
+            vst1q_u32(row + 4, vextq_u32(lo, hi, 3));
+
+            // lo = [v, lo[0], lo[1], lo[2]]
+            vst1q_u32(row, vextq_u32(vdupq_n_u32(v), lo, 3));
+        }
+
         // NEON kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;

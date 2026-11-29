@@ -334,6 +334,7 @@ namespace misa77
 
             const uint64_t wide_cnt = o2_cnt + o3_cnt;
             const uint64_t off_cnt = o1_cnt + wide_cnt;
+            
             // If these fail, they also bound every scratch buffer by `len`. If they pass, bad
             // block.
             if (cmd_cnt < 1 or cmd_cnt > len or lit_cnt > len or off_cnt > cmd_cnt or

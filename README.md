@@ -305,6 +305,8 @@ Inspiration has been taken from:
 
 - [LZ4](http://github.com/lz4/lz4/)
 - [lizard](https://github.com/inikep/lizard)
+- [zstd](https://github.com/facebook/zstd)
+- [libdeflate](https://github.com/ebiggers/libdeflate)
 - [m77rip](https://github.com/paddor/m77rip)
 - Various people on encode.su
 

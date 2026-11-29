@@ -428,6 +428,7 @@ namespace misa77
         inline constexpr uint64_t o1_cnt_pos = lit_cnt_pos + cnt_bytes;
         inline constexpr uint64_t o2_cnt_pos = o1_cnt_pos + cnt_bytes;
         inline constexpr uint64_t o3_cnt_pos = o2_cnt_pos + cnt_bytes;
+        
         // bit s set <=> stream s is Huffman coded (else raw)
         inline constexpr uint64_t coded_pos = o3_cnt_pos + cnt_bytes;
         inline constexpr uint64_t block_header_size = coded_pos + 2;
