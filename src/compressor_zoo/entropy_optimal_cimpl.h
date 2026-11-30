@@ -2257,13 +2257,13 @@ namespace misa77
                 };
 
                 // First parse of each form.
-                // Its prices come from the last block that was written in that form (in the other
-                // form, if there is none). The very first block has no such block. A parse under
-                // the fixed guess stands in for it.
+                // Its prices come from the last block that was written in that form. The DELTA form
+                // uses the last plain block if there is none. If there is still no such block, a
+                // parse under the fixed guess stands in for it.
                 for (uint32_t f = 0; f < form_cnt; ++f)
                 {
-                    const streams* learn_from = kept[f == 1 ? have_kept_delta : not have_kept_plain];
-                    if (not have_kept)
+                    const streams* learn_from = kept[f == 1 and have_kept_delta];
+                    if (f == 0 ? not have_kept_plain : not have_kept)
                     {
                         prices = first_prices();
                         parse_once(f, *spare);
