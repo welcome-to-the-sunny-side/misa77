@@ -25,11 +25,8 @@
 
 namespace misa77
 {
-    uint64_t compress_neon(const uint8_t* __restrict src,
-                           uint64_t src_size,
-                           uint8_t* __restrict dst,
-                           uint64_t dst_cap,
-                           config cfg)
+    uint64_t compress_neon(
+        const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap, config cfg)
     {
         if (cfg.level == 1)
             return light_blitz_cimpl<lib_neon>(src, src_size, dst, dst_cap);
@@ -52,10 +49,8 @@ namespace misa77
         return 0;
     }
 
-    uint64_t decompress_neon(const uint8_t* __restrict src,
-                             uint64_t src_size,
-                             uint8_t* __restrict dst,
-                             uint64_t dst_cap)
+    uint64_t
+    decompress_neon(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap)
     {
         const uint8_t format = src[7] & format_mask;
         if (format == format_light)

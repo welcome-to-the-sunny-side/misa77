@@ -74,10 +74,8 @@ namespace misa77
             // thanks to danlark1 on HN: https://news.ycombinator.com/item?id=48925428
             const uint8x16_t eq0 = vceqq_u8(reg1.lo, reg2.lo);
             const uint8x16_t eq1 = vceqq_u8(reg1.hi, reg2.hi);
-            const uint64_t mask0 =
-                vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(eq0), 4)), 0);
-            const uint64_t mask1 =
-                vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(eq1), 4)), 0);
+            const uint64_t mask0 = vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(eq0), 4)), 0);
+            const uint64_t mask1 = vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(eq1), 4)), 0);
             // __builtin_ctzll(0) is UB, so the all-equal halves must be tested explicitly
             const uint64_t diff0 = ~mask0;
             if (diff0)
@@ -191,10 +189,8 @@ namespace misa77
         static constexpr bool has_light_kernel = true;
         static constexpr bool has_heavy_kernel = true;
 
-        static uint8_t* light_kernel(const uint8_t* src,
-                                     uint8_t* dst,
-                                     const uint8_t* literals,
-                                     uint8_t* out_limit) noexcept
+        static uint8_t*
+        light_kernel(const uint8_t* src, uint8_t* dst, const uint8_t* literals, uint8_t* out_limit) noexcept
         {
             return misa77_light_safe_kernel_neon(src, dst, literals, out_limit);
         }

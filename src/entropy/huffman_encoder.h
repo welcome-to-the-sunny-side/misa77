@@ -172,8 +172,7 @@ namespace misa77
         // Decode index j is `s[n - 1 - j]`, in bit string `j % payload_split`.
         // `dst` needs `write_slack` bytes past what is written.
         // Returns bytes written.
-        inline uint64_t
-        write_streams(uint8_t* dst, const uint8_t* s, uint64_t n, const uint8_t* len)
+        inline uint64_t write_streams(uint8_t* dst, const uint8_t* s, uint64_t n, const uint8_t* len)
         {
             uint16_t code[symbol_cnt] = {};
             codewords(len, code);

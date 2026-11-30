@@ -28,8 +28,7 @@ namespace misa77
         static inline void cyccpy(uint8_t* src, uint64_t dis)
         {
             __m128i reg1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src));
-            __m128i reg2 =
-                _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + vector_width / 2));
+            __m128i reg2 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + vector_width / 2));
             _mm_storeu_si128(reinterpret_cast<__m128i*>(src + dis), reg1);
             _mm_storeu_si128(reinterpret_cast<__m128i*>(src + dis + vector_width / 2), reg2);
         }
@@ -50,8 +49,7 @@ namespace misa77
         static inline void copy32(uint8_t* __restrict dst, const uint8_t* __restrict src)
         {
             __m128i reg1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src));
-            __m128i reg2 =
-                _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + vector_width / 2));
+            __m128i reg2 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + vector_width / 2));
             _mm_storeu_si128(reinterpret_cast<__m128i*>(dst), reg1);
             _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + vector_width / 2), reg2);
         }
@@ -125,10 +123,8 @@ namespace misa77
             const __m128i* const pa = reinterpret_cast<const __m128i*>(a);
             const __m128i* const pb = reinterpret_cast<const __m128i*>(b);
             const __m128i bias = _mm_set1_epi32(int(add));
-            const __m128i lt0 =
-                _mm_cmpgt_epi32(_mm_loadu_si128(pb), _mm_add_epi32(_mm_loadu_si128(pa), bias));
-            const __m128i lt1 = _mm_cmpgt_epi32(_mm_loadu_si128(pb + 1),
-                                                _mm_add_epi32(_mm_loadu_si128(pa + 1), bias));
+            const __m128i lt0 = _mm_cmpgt_epi32(_mm_loadu_si128(pb), _mm_add_epi32(_mm_loadu_si128(pa), bias));
+            const __m128i lt1 = _mm_cmpgt_epi32(_mm_loadu_si128(pb + 1), _mm_add_epi32(_mm_loadu_si128(pa + 1), bias));
             // one bit per u32 lane
             const uint32_t mask0 = static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(lt0)));
             const uint32_t mask1 = static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(lt1)));
@@ -193,10 +189,8 @@ namespace misa77
         static constexpr bool has_light_kernel = true;
         static constexpr bool has_heavy_kernel = true;
 
-        static uint8_t* light_kernel(const uint8_t* src,
-                                     uint8_t* dst,
-                                     const uint8_t* literals,
-                                     uint8_t* out_limit) noexcept
+        static uint8_t*
+        light_kernel(const uint8_t* src, uint8_t* dst, const uint8_t* literals, uint8_t* out_limit) noexcept
         {
             return misa77_light_safe_kernel_sse2(src, dst, literals, out_limit);
         }

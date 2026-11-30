@@ -56,7 +56,7 @@ namespace misa77
             // hash of 4 bytes = [index: h4_bits][tag: 8 bits]
             // we store h4_tab[index] = [tag][low 24 bits of position]
             table<uint32_t> h4_tab;
-            
+
             // slots per row of the h8 table
             static constexpr uint32_t row8 = 8;
 
@@ -88,7 +88,7 @@ namespace misa77
 
             // prefix sums of the block's literal prices (assuming plain literals, and not SUB)
             std::vector<uint32_t> lit_pre;
-            
+
             // if SUB literals, prices depend on the repeat distance, so prefix sums are made on
             // demand for `[sub_base, sub_end)` under `sub_rep_dis`
             uint32_t sub_rep_dis = 0;
@@ -159,7 +159,7 @@ namespace misa77
             struct cand
             {
                 uint32_t len = 0, dis = 0, kind = tk_lit;
-                
+
                 // a proxy for (space savings + decode time savings), higher is better
                 int64_t gain = INT64_MIN;
             };
@@ -208,9 +208,8 @@ namespace misa77
             }
 
             // Considers the match (`kind`, `len`, `dis`) at `p`, which would come after `run` pending literals, and does `best = opt(best, this cand)`.
-            [[gnu::always_inline]] void consider(cand& best, uint64_t p, uint32_t kind,
-                                                 uint32_t len, uint32_t dis, uint32_t run,
-                                                 uint32_t rep_dis)
+            [[gnu::always_inline]] void
+            consider(cand& best, uint64_t p, uint32_t kind, uint32_t len, uint32_t dis, uint32_t run, uint32_t rep_dis)
             {
                 const price_table& prices = coder.prices;
 
@@ -271,7 +270,7 @@ namespace misa77
 
                 // (2) Use the h3 table. Indexed on the 3-byte hash, holds the low 16 bits of a position.
                 const uint32_t near_dis = (uint32_t(p) - h3_tab.t[hash3(w, h3_bits)]) & 0xFFFF;
-                // For short matches, we tolerate at most one offset byte! 
+                // For short matches, we tolerate at most one offset byte!
                 constexpr uint32_t near_max = (1 << 8);
                 if (near_dis - min_d < near_max and near_dis != rep_dis)
                 {
@@ -280,7 +279,7 @@ namespace misa77
                         consider(best, p, kind_of(near_dis), len, near_dis, run, rep_dis);
                 }
 
-                // (3) Use the h4 table. 
+                // (3) Use the h4 table.
                 // Indexed on the upper <= 20 bits of the 4-byte hash (depending on input size).
                 // We have table[index] = [tag = low 8 bits of 4 byte hash][low 24 bits of position].
                 const uint32_t slot4 = h4_tab.t[h4 >> 8];
@@ -303,7 +302,7 @@ namespace misa77
                 // bit i set if the i-th slot in the row matches our tag
                 // we only look at slots corresponding to set bits to avoid wasting time on bad memory accesses
                 uint32_t hits = isa_lib::eqmask8(row, h8 & 255, 24);
-                while(hits)
+                while (hits)
                 {
                     const uint32_t dis = (uint32_t(p) - row[__builtin_ctz(hits)]) & pmask;
                     if (dis - min_d <= max_off and dis != rep_dis)
@@ -336,7 +335,7 @@ namespace misa77
                 {
                     // best candidate instruction starting at p
                     cand cur = best_at(p, be, rep_dis, uint32_t(p - anchor));
-                    
+
                     // No match found, only lits. anchor stays here as this byte hasn't been handled yet.
                     if (cur.kind == tk_lit)
                     {
@@ -360,14 +359,14 @@ namespace misa77
                     // - the match's source doesn't go before the start of the input
                     // - match continues
                     // note that the distance to the match remains the same as both pointers move
-                    while(q > anchor and q > cur.dis and s[q - 1] == s[q - 1 - cur.dis])
+                    while (q > anchor and q > cur.dis and s[q - 1] == s[q - 1 - cur.dis])
                         --q, ++cur.len;
-                    
-                    // new lz instruction! 
+
+                    // new lz instruction!
                     tokens.push_back({uint32_t(q - anchor), cur.len, cur.dis, uint8_t(cur.kind)});
                     if (cur.kind != tk_rep)
                         rep_dis = cur.dis;
-                    
+
                     p = q + cur.len;
                     anchor = p;
                 }
@@ -409,10 +408,8 @@ namespace misa77
     // Returns number of bytes written to `dst`, and 0 on failure.
     // `isa_lib` is ISA-dependent.
     template <class isa_lib>
-    uint64_t entropy_fast_cimpl(const uint8_t* __restrict src,
-                                uint64_t src_size,
-                                uint8_t* __restrict dst,
-                                uint64_t dst_cap)
+    uint64_t
+    entropy_fast_cimpl(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap)
     {
         using namespace entropy;
         using namespace entropy_fast_detail;
@@ -431,7 +428,7 @@ namespace misa77
         }
 
         const uint64_t body_end = src_size - suffix_size;
-        
+
         const auto enc = std::make_unique<encoder<isa_lib>>(
             src, src_size, uint32_t(std::min<uint64_t>(block_size, body_end - prefix_size)));
 
@@ -443,7 +440,7 @@ namespace misa77
             out = enc->block(bs, be, out);
             bs = be;
         }
-    
+
         // handle tail
         memcpy(out, src, prefix_size);
         out += prefix_size;

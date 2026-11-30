@@ -164,8 +164,8 @@ namespace misa77
             // Returns 0 if the slot is bad (`ok` is false or `dis` is not usable), or if the match
             // is shorter than `floor_len`.
             // `head` = the first `vector_width` bytes at `p`, already loaded.
-            [[gnu::always_inline]] uint32_t slot_len(uint64_t p, uint32_t dis, bool ok, const vec& head,
-                                                     uint32_t max_len, uint32_t floor_len) const
+            [[gnu::always_inline]] uint32_t
+            slot_len(uint64_t p, uint32_t dis, bool ok, const vec& head, uint32_t max_len, uint32_t floor_len) const
             {
                 // the source must be inside the window, and inside the input
                 ok &= (dis - min_dis <= enc_window - min_dis) & (dis <= p);
@@ -400,8 +400,7 @@ namespace misa77
             std::vector<uint32_t> dp_mem;
 
             // Offers a new arrival to block position `q`.
-            [[gnu::always_inline]] void arrive(uint32_t q, uint32_t new_key, uint32_t new_rep,
-                                               uint32_t new_step)
+            [[gnu::always_inline]] void arrive(uint32_t q, uint32_t new_key, uint32_t new_rep, uint32_t new_step)
             {
                 const uint32_t key0 = key[0][q], rep0 = rep[0][q], step0 = step[0][q];
                 if (new_key < key0)
@@ -428,8 +427,12 @@ namespace misa77
             // CONDITION: `last_len <= all_lens`, and `price_row` has `all_lens + lanes` entries.
             // CONDITION: every key and every `base + price_row[len]` is below 2^31.
             template <bool with_second>
-            [[gnu::always_inline]] void relax(uint32_t i, uint32_t base, const uint32_t* price_row,
-                                              uint32_t dis, uint32_t step_base, uint32_t first_len,
+            [[gnu::always_inline]] void relax(uint32_t i,
+                                              uint32_t base,
+                                              const uint32_t* price_row,
+                                              uint32_t dis,
+                                              uint32_t step_base,
+                                              uint32_t first_len,
                                               uint32_t last_len)
             {
                 uint32_t new_key[lanes], new_rep[lanes], new_step[lanes];
@@ -517,7 +520,8 @@ namespace misa77
                     const uint32_t kind = kind_of(dis);
                     const uint32_t price = prices.token_price(kind, len, run);
                     if (price < price_table::cost_inf)
-                        arrive(i + len, cost + price + prices.offset_price(kind, dis), dis, kind << step_kind_shift | len);
+                        arrive(
+                            i + len, cost + price + prices.offset_price(kind, dis), dis, kind << step_kind_shift | len);
                     resume = std::min(resume, len);
                 }
                 return i + resume;
@@ -610,7 +614,8 @@ namespace misa77
                         // one more literal
                         {
                             const uint8_t x = prices.sub ? uint8_t(at[0] - at[-int64_t(rep_dis)]) : at[0];
-                            lits[lit_cnt++] = {cost + prices.lit[x] + prices.run_extra_price(run + 1), rep_dis,
+                            lits[lit_cnt++] = {cost + prices.lit[x] + prices.run_extra_price(run + 1),
+                                               rep_dis,
                                                uint32_t(tk_lit) << step_kind_shift | from | (run + 1)};
                         }
 
@@ -625,7 +630,8 @@ namespace misa77
                                 arrive(i + len, base + price, rep_dis, rep_step | len);
                         }
                         else if (rep_len)
-                            relax<true>(i, base, len_price[0][run_rest], rep_dis, rep_step, 1, std::min(rep_len, all_lens));
+                            relax<true>(
+                                i, base, len_price[0][run_rest], rep_dis, rep_step, 1, std::min(rep_len, all_lens));
                         if (rep_len > all_lens) [[unlikely]]
                         {
                             const uint32_t price = prices.token_price(tk_rep, rep_len, run);
@@ -639,14 +645,20 @@ namespace misa77
                             break;
 
                         // tries lengths `[first_len, min(len, all_lens)]` of a match at `dis`, and `len` if it's longer
-                        auto try_match = [&](uint32_t dis, uint32_t first_len, uint32_t len) __attribute__((always_inline))
+                        auto try_match = [&](uint32_t dis, uint32_t first_len, uint32_t len)
+                                             __attribute__((always_inline))
                         {
                             // the repeat distance is done above
                             if (dis == rep_dis)
                                 return;
                             const uint32_t kind = kind_of(dis);
                             const uint32_t off_price = prices.offset_price(kind, dis);
-                            relax<false>(i, base + off_price, len_price[1][run_rest], dis, kind << step_kind_shift, first_len,
+                            relax<false>(i,
+                                         base + off_price,
+                                         len_price[1][run_rest],
+                                         dis,
+                                         kind << step_kind_shift,
+                                         first_len,
                                          std::min(len, all_lens));
                             if (len > all_lens) [[unlikely]]
                             {
@@ -658,7 +670,8 @@ namespace misa77
                         for (uint32_t c = cand_at[i]; c < cand_at[i + 1]; ++c)
                         {
                             const uint32_t first_len = cands[c].first_dis >> 24, len = cands[c].len;
-                            try_match(cands[c].first_dis & 0xFFFFFF, first_len == whole_only ? std::min(len, whole_only) : first_len,
+                            try_match(cands[c].first_dis & 0xFFFFFF,
+                                      first_len == whole_only ? std::min(len, whole_only) : first_len,
                                       len);
                         }
                         if (back_len[i])
@@ -748,10 +761,8 @@ namespace misa77
     // Returns number of bytes written to `dst`, and 0 on failure.
     // `isa_lib` is ISA-dependent.
     template <class isa_lib>
-    uint64_t entropy_mid_cimpl(const uint8_t* __restrict src,
-                               uint64_t src_size,
-                               uint8_t* __restrict dst,
-                               uint64_t dst_cap)
+    uint64_t
+    entropy_mid_cimpl(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap)
     {
         using namespace entropy;
         using namespace entropy_mid_detail;
@@ -770,7 +781,7 @@ namespace misa77
         }
 
         const uint64_t body_end = src_size - suffix_size;
-        
+
         const auto enc = std::make_unique<encoder<isa_lib>>(
             src, src_size, uint32_t(std::min<uint64_t>(block_size, body_end - prefix_size)));
 
@@ -782,7 +793,7 @@ namespace misa77
             out = enc->block(bs, be, out);
             bs = be;
         }
-    
+
         // handle tail
         memcpy(out, src, prefix_size);
         out += prefix_size;

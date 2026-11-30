@@ -29,11 +29,8 @@ namespace misa77
     // Returns number of bytes written to `dst`, and 0 on failure.
     // Resolves the best finder path once per call, depending on the ISA.
     // PRECONDITION: `src_size <= max_src_size`
-    uint64_t compress(const uint8_t* __restrict src,
-                      uint64_t src_size,
-                      uint8_t* __restrict dst,
-                      uint64_t dst_cap,
-                      config cfg)
+    uint64_t
+    compress(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap, config cfg)
     {
         if (src_size > max_src_size or not config::valid_level(cfg.level))
             return 0;

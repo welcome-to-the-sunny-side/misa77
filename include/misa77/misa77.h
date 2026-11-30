@@ -10,12 +10,11 @@
 #define MISA77_VERSION_MAJOR 0
 #define MISA77_VERSION_MINOR 9
 #define MISA77_VERSION_PATCH 0
-#define MISA77_VERSION_NUMBER                                                                      \
-    (MISA77_VERSION_MAJOR * 10000 + MISA77_VERSION_MINOR * 100 + MISA77_VERSION_PATCH)
+#define MISA77_VERSION_NUMBER (MISA77_VERSION_MAJOR * 10000 + MISA77_VERSION_MINOR * 100 + MISA77_VERSION_PATCH)
 #define MISA77_STR_HELPER(x) #x
 #define MISA77_STR(x) MISA77_STR_HELPER(x)
-#define MISA77_VERSION_STR                                                                         \
-    MISA77_STR(MISA77_VERSION_MAJOR)                                                               \
+#define MISA77_VERSION_STR                                                                                             \
+    MISA77_STR(MISA77_VERSION_MAJOR)                                                                                   \
     "." MISA77_STR(MISA77_VERSION_MINOR) "." MISA77_STR(MISA77_VERSION_PATCH)
 
 namespace misa77
@@ -82,8 +81,5 @@ namespace misa77
     // gracefully (no UB).
     // `src_size` must be the exact size of the compressed stream (what `compress` returned), and
     // not just the size of the buffer that holds it.
-    uint64_t decompress(const uint8_t* __restrict src,
-                        uint64_t src_size,
-                        uint8_t* __restrict dst,
-                        uint64_t dst_cap);
+    uint64_t decompress(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap);
 } // namespace misa77

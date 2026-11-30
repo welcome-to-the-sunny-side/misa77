@@ -211,7 +211,7 @@ if(MISA77_BUILD_TESTS)
     enable_testing()
     add_executable(misa77_roundtrip tests/roundtrip.cpp)
     target_link_libraries(misa77_roundtrip PRIVATE misa77)
-    # the hand-built level-4 streams need the codebooks
+    # the hand-built heavy and entropy streams need the codebooks
     target_include_directories(misa77_roundtrip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     add_test(NAME roundtrip COMMAND misa77_roundtrip)
 endif()

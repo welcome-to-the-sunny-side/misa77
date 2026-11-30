@@ -73,8 +73,8 @@ namespace misa77
             {
                 uint64_t extra = (lit_len < 7) ? 0 : (lit_len - 7) / 255 + 1;
                 uint64_t add_cost = given.block + given.size * (3 + extra + lit_len);
-                uint64_t lit_cost = (lit_len >= 7) * given.lit7 + (lit_len >= 17) * given.lit17 +
-                                    (lit_len >= 33) * given.lit33;
+                uint64_t lit_cost =
+                    (lit_len >= 7) * given.lit7 + (lit_len >= 17) * given.lit17 + (lit_len >= 33) * given.lit33;
                 return add_cost + lit_cost;
             }
 
@@ -158,8 +158,7 @@ namespace misa77
 
             for (uint64_t region_lb = 0; region_lb < match_end_limit; region_lb += region_width)
             {
-                const uint64_t region_rb =
-                    std::min(region_lb + region_width, match_end_limit); // exclusive
+                const uint64_t region_rb = std::min(region_lb + region_width, match_end_limit); // exclusive
 
                 // Reset every region
                 seen_head = 0;
@@ -180,13 +179,11 @@ namespace misa77
                         for (uint64_t i = 0; i < batch; i++)
                         {
                             uint32_t hsh = hash4(loadu4(src + hpos + i));
-                            hashtab[hsh][hashtab_idx[hsh]] =
-                                uint16_t(hpos + i); // We just store the lowest 2 bytes
+                            hashtab[hsh][hashtab_idx[hsh]] = uint16_t(hpos + i); // We just store the lowest 2 bytes
                             hashtab_idx[hsh] =
                                 (hashtab_idx[hsh] == hashtab_wid - 1
                                      ? uint8_t(0)
-                                     : hashtab_idx[hsh] +
-                                           1); // Just cycle the pointer in the ring buffer
+                                     : hashtab_idx[hsh] + 1); // Just cycle the pointer in the ring buffer
                         }
                         hpos += batch;
                     }
@@ -216,14 +213,10 @@ namespace misa77
                             typename isa_lib::vec ireg = isa_lib::loadvec(src + ilst);
                             uint32_t imatch_len = isa_lib::lcp(reg, ireg);
                             match_pos[idx_into] =
-                                (imatch_len > match_len[idx_into] ? hashtab[hsh][i]
-                                                                  : match_pos[idx_into]);
-                            match_len[idx_into] =
-                                (imatch_len > match_len[idx_into] ? imatch_len
-                                                                  : match_len[idx_into]);
+                                (imatch_len > match_len[idx_into] ? hashtab[hsh][i] : match_pos[idx_into]);
+                            match_len[idx_into] = (imatch_len > match_len[idx_into] ? imatch_len : match_len[idx_into]);
                         }
-                        match_len[idx_into] =
-                            std::min(static_cast<uint64_t>(match_len[idx_into]), region_rb - pos);
+                        match_len[idx_into] = std::min(static_cast<uint64_t>(match_len[idx_into]), region_rb - pos);
                         match_found = match_found or (match_len[idx_into] >= min_match_len);
                     }
                 }
@@ -248,8 +241,7 @@ namespace misa77
                         seen_dp[seen_head] = inf;
                         for (uint64_t m = min_match_len; m <= match_len[idx_into]; m++)
                         {
-                            uint64_t s_cost_here =
-                                m_cost(m, given) + (pos + m == region_rb ? 0 : dp[idx_into + m]);
+                            uint64_t s_cost_here = m_cost(m, given) + (pos + m == region_rb ? 0 : dp[idx_into + m]);
                             if (s_cost_here < seen_dp[seen_head])
                             {
                                 seen_dp[seen_head] = s_cost_here;
@@ -311,9 +303,7 @@ namespace misa77
 
                     uint64_t norm_match_len = match_length - min_match_len + 1;
 
-                    uint16_t d =
-                        uint16_t(match_start - match_pos[match_start & (region_width - 1)] -
-                                 hashtab_lag - 1);
+                    uint16_t d = uint16_t(match_start - match_pos[match_start & (region_width - 1)] - hashtab_lag - 1);
                     uint64_t match_from = (match_start - max_match_len - 1 - d);
 
                     // `src[lit, match_start)` are the literals

@@ -108,10 +108,9 @@ namespace misa77
         [[gnu::always_inline]]
         static inline uint32_t addltmask8(const uint32_t* a, uint32_t add, const uint32_t* b)
         {
-            const __m256i sum = _mm256_add_epi32(
-                _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a)), _mm256_set1_epi32(int(add)));
-            const __m256i lt =
-                _mm256_cmpgt_epi32(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(b)), sum);
+            const __m256i sum =
+                _mm256_add_epi32(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(a)), _mm256_set1_epi32(int(add)));
+            const __m256i lt = _mm256_cmpgt_epi32(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(b)), sum);
             // one bit per u32 lane
             return static_cast<uint32_t>(_mm256_movemask_ps(_mm256_castsi256_ps(lt)));
         }
@@ -163,10 +162,8 @@ namespace misa77
         static constexpr bool has_light_kernel = true;
         static constexpr bool has_heavy_kernel = true;
 
-        static uint8_t* light_kernel(const uint8_t* src,
-                                     uint8_t* dst,
-                                     const uint8_t* literals,
-                                     uint8_t* out_limit) noexcept
+        static uint8_t*
+        light_kernel(const uint8_t* src, uint8_t* dst, const uint8_t* literals, uint8_t* out_limit) noexcept
         {
             return misa77_light_safe_kernel_avx2(src, dst, literals, out_limit);
         }

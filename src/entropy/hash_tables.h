@@ -29,7 +29,7 @@ namespace misa77
             return hash << 24 | (uint32_t(pos) & pmask);
         }
 
-        // Hash functions. 
+        // Hash functions.
         // For all 4, `w` = 8 bytes loaded at the position, `bits` = log2 of the table's
         // number of rows.
 

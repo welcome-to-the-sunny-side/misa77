@@ -16,17 +16,17 @@
 #include <vector>
 
 // Block coding helper for non-DELTA compression that persists across blocks.
-//  
+//
 // Crude LZ-instruction-sequence-finding work (including match-finding) is done by clients.
 // This helper, given these crude LZ instructions for a block:
 // - Turns LZ instructions into codebook commands, modelling ratio and decode cost by using information from the decisions it made for the previous block
 // - Produces the LZ-coded streams from the chosen sequence of commands
 // - Chooses whether or not to use SUB
-// - Chooses whether or not to huffman code each stream, and does so 
+// - Chooses whether or not to huffman code each stream, and does so
 // - Merges the final coded streams to the final compressed form, and writes to the destination buffer
-// 
+//
 // Additionally, it also gives clients access to modelled (ratio + decode) costs of literals, tokens, and offsets, which they use for their crude LZ parse
-//  
+//
 // Both the fast and mid entropy coders use this.
 // No ISA dependence.
 
@@ -39,10 +39,10 @@ namespace misa77
         // The kind that a token's distance has
         enum token_kind : uint32_t
         {
-            tk_rep,          // repeat distance (not stored)
-            tk_mo1,          // new distance, 1 offset byte
-            tk_mo2,          // new distance, 2 offset bytes
-            tk_mo3,          // new distance, 3 offset bytes
+            tk_rep, // repeat distance (not stored)
+            tk_mo1, // new distance, 1 offset byte
+            tk_mo2, // new distance, 2 offset bytes
+            tk_mo3, // new distance, 3 offset bytes
             tk_cnt,
         };
         // a token with no match
@@ -415,8 +415,8 @@ namespace misa77
             byte_stream f1, f2;
 
             // `f1` and `f2` with 8 flags packed in each byte (first flag in the low bit)
-            // These are the flag streams that actually get written to the block. 
-            // `analyse` makes these. 
+            // These are the flag streams that actually get written to the block.
+            // `analyse` makes these.
             byte_stream f1_bits, f2_bits;
 
             // `token_cnt[kind][len]` = number of tokens of that kind and match length
@@ -449,7 +449,8 @@ namespace misa77
             // the stream that `code[id]` describes
             const byte_stream& coded_stream(uint32_t id) const
             {
-                const byte_stream* const s[c_cnt] = {&cmd, &lit[0], &lit[1], &o1, &o2[0], &o2[1], &o3[0], &o3[1], &o3[2], &f1_bits, &f2_bits};
+                const byte_stream* const s[c_cnt] = {
+                    &cmd, &lit[0], &lit[1], &o1, &o2[0], &o2[1], &o3[0], &o3[1], &o3[2], &f1_bits, &f2_bits};
                 return *s[id];
             }
         };
@@ -548,7 +549,8 @@ namespace misa77
                         const double bits = (e.k == entropy::kind::R ? 3.5 : 4.5) +
                                             (e.lit ? 1.5 + 1.2 * std::log2(double(e.lit)) : 0.3) +
                                             (e.len ? 0.8 + 1.3 * std::log2(double(e.len)) : 0.0);
-                        pt.cmd[c] = uint32_t(std::min(bits, 13.0) * price_table::unit) + time_price(cyc_cmd + cyc_first);
+                        pt.cmd[c] =
+                            uint32_t(std::min(bits, 13.0) * price_table::unit) + time_price(cyc_cmd + cyc_first);
                     }
 
                     // every other byte costs 8 bits, and a flag costs 1 bit
@@ -589,7 +591,8 @@ namespace misa77
                     if (not c.huffman)
                         out[a] = 8 * price_table::unit;
                     else
-                        out[a] = uint32_t((c.len[a] ? double(c.len[a]) : unseen_bits) * price_table::unit) + time_price(cyc_huf);
+                        out[a] = uint32_t((c.len[a] ? double(c.len[a]) : unseen_bits) * price_table::unit) +
+                                 time_price(cyc_huf);
                 }
             }
 
@@ -754,7 +757,8 @@ namespace misa77
                     // Huffman if it is cheaper in bytes + decode time
                     c.huffman = false, c.size = b.n, c.cost = double(b.n);
                     const uint64_t coded = huffman_encoder::coded_size(b.v.data(), b.n, c.len);
-                    const double coded_cost = double(coded) + double(lambda) * (cyc_huf * double(b.n) + huf_setup) / 1000.0;
+                    const double coded_cost =
+                        double(coded) + double(lambda) * (cyc_huf * double(b.n) + huf_setup) / 1000.0;
                     if (coded_cost < c.cost)
                         c.huffman = true, c.size = uint32_t(coded), c.cost = coded_cost;
                 }
@@ -768,7 +772,8 @@ namespace misa77
                 const streams& st = *cur;
 
                 // the format's streams, in order
-                const uint32_t id[stream_cnt] = {c_cmd, st.sub ? c_lit_sub : c_lit, c_o1, c_o2l, c_o2h, c_o3l, c_o3m, c_o3h, c_f1, c_f2};
+                const uint32_t id[stream_cnt] = {
+                    c_cmd, st.sub ? c_lit_sub : c_lit, c_o1, c_o2l, c_o2h, c_o3l, c_o3m, c_o3h, c_f1, c_f2};
 
                 // bit s of `coded` = stream s is Huffman coded
                 uint64_t size = block_header_size;

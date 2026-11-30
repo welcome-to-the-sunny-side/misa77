@@ -328,8 +328,7 @@ namespace misa77
 
             // Common prefix length of positions `p` and `node`, at most `lim`.
             // The first `known` bytes are known to be equal.
-            [[gnu::always_inline]] uint32_t
-            compare(uint32_t p, uint32_t node, uint32_t known, uint32_t lim) const
+            [[gnu::always_inline]] uint32_t compare(uint32_t p, uint32_t node, uint32_t known, uint32_t lim) const
             {
                 // most compares end in the first 8 bytes
                 if (known + 8 <= lim)
@@ -337,8 +336,7 @@ namespace misa77
                     const uint64_t diff = loadu8(s + node + known) ^ loadu8(s + p + known);
                     if (diff)
                         return known + (uint32_t(__builtin_ctzll(diff)) >> 3);
-                    return known + 8 +
-                           lcp(s + node + known + 8, s + p + known + 8, lim - known - 8);
+                    return known + 8 + lcp(s + node + known + 8, s + p + known + 8, lim - known - 8);
                 }
                 return known + lcp(s + node + known, s + p + known, lim - known);
             }
@@ -362,8 +360,7 @@ namespace misa77
                 // that is nearest to `node` in order.
                 const bool before = s[node + len] < s[p + len];
                 uint32_t y = pair[before ? 0 : 1];
-                for (uint32_t steps = side_walk; y != nil and p - y <= max_dis_here and steps;
-                     --steps)
+                for (uint32_t steps = side_walk; y != nil and p - y <= max_dis_here and steps; --steps)
                 {
                     const uint32_t l = known + lcp(s + y + known, s + p + known, lim - known);
                     if (l > d.best and p - y >= min_dis and l <= len)
@@ -375,8 +372,8 @@ namespace misa77
             // `node` equals the position over the whole compare range,
             // so the position takes its place.
             // `hang0`, `hang1` = the descent's `hang`.
-            [[gnu::always_inline]] void replace(
-                descent& d, uint32_t node, const uint32_t* pair, uint32_t* hang0, uint32_t* hang1)
+            [[gnu::always_inline]] void
+            replace(descent& d, uint32_t node, const uint32_t* pair, uint32_t* hang0, uint32_t* hang1)
             {
                 const uint32_t p = d.pos, lim = d.lim;
                 *hang1 = pair[0];
@@ -825,8 +822,8 @@ namespace misa77
                         {
                             const auto& price = carry_price[class_of(kind)];
                             if (price[0][len] != no_split)
-                                extra += int64_t(token_cnt[kind][len]) *
-                                         (int64_t(price[r][len]) - int64_t(price[0][len]));
+                                extra +=
+                                    int64_t(token_cnt[kind][len]) * (int64_t(price[r][len]) - int64_t(price[0][len]));
                         }
                     run_extra[r] = total and extra > 0 ? uint32_t(uint64_t(extra) / total) : 0;
                 }
@@ -857,8 +854,7 @@ namespace misa77
             // Price of the commands for `run` literals, then a match of `len` of kind `kind`.
             // The offset is not included (see `offset_price`), nor are the literal bytes.
             // CONDITION: `len >= 1` for `tk_rep`, `len >= min_new_tok_match_len` for the others.
-            [[gnu::always_inline]] uint32_t
-            token_price(uint32_t kind, uint32_t len, uint32_t run) const
+            [[gnu::always_inline]] uint32_t token_price(uint32_t kind, uint32_t len, uint32_t run) const
             {
                 const uint32_t cls = class_of(kind);
                 if (len <= len_tab and run <= run_tab)
@@ -868,8 +864,7 @@ namespace misa77
                 // it and more match-only commands after it.
                 const uint32_t len_t = std::min(len, len_tab), run_t = std::min(run, run_tab);
                 const uint32_t c = carry_cmd[cls][run_t][len_t];
-                return cmd[c] + lit_cmds_price(run - codebook[c].lit) +
-                       match_cmds_price(len - codebook[c].len);
+                return cmd[c] + lit_cmds_price(run - codebook[c].lit) + match_cmds_price(len - codebook[c].len);
             }
 
             // `run_extra[r]`, for any `r`.
@@ -893,8 +888,7 @@ namespace misa77
                     return o1[off] + f1[0] + time;
                 if (kind == tk_mo2)
                     return o2[0][off & 255] + o2[1][off >> 8] + f1[1] + f2[0] + time;
-                return o3[0][off & 255] + o3[1][(off >> 8) & 255] + o3[2][off >> 16] + f1[1] +
-                       f2[1] + time;
+                return o3[0][off & 255] + o3[1][(off >> 8) & 255] + o3[2][off >> 16] + f1[1] + f2[1] + time;
             }
         };
 
@@ -997,17 +991,7 @@ namespace misa77
 
             void clear()
             {
-                for (byte_stream* b : {&cmd,
-                                       &lit[0],
-                                       &lit[1],
-                                       &o1,
-                                       &o2[0],
-                                       &o2[1],
-                                       &o3[0],
-                                       &o3[1],
-                                       &o3[2],
-                                       &f1,
-                                       &f2})
+                for (byte_stream* b : {&cmd, &lit[0], &lit[1], &o1, &o2[0], &o2[1], &o3[0], &o3[1], &o3[2], &f1, &f2})
                     b->n = 0;
                 f1_bits.n = f2_bits.n = 0;
                 memset(token_cnt, 0, sizeof token_cnt);
@@ -1016,17 +1000,8 @@ namespace misa77
             // the stream that `code[id]` describes
             const byte_stream& coded_stream(uint32_t id) const
             {
-                const byte_stream* const s[c_cnt] = {&cmd,
-                                                     &lit[0],
-                                                     &lit[1],
-                                                     &o1,
-                                                     &o2[0],
-                                                     &o2[1],
-                                                     &o3[0],
-                                                     &o3[1],
-                                                     &o3[2],
-                                                     &f1_bits,
-                                                     &f2_bits};
+                const byte_stream* const s[c_cnt] = {
+                    &cmd, &lit[0], &lit[1], &o1, &o2[0], &o2[1], &o3[0], &o3[1], &o3[2], &f1_bits, &f2_bits};
                 return *s[id];
             }
         };
@@ -1155,8 +1130,7 @@ namespace misa77
                 // a literal is priced at the order-0 entropy of the cell
                 uint32_t cell_hist[256];
                 histogram(t + p0, p1 - p0, cell_hist);
-                const double lit_bits =
-                    std::max(min_lit_bits, entropy_bits(cell_hist, p1 - p0) / double(p1 - p0));
+                const double lit_bits = std::max(min_lit_bits, entropy_bits(cell_hist, p1 - p0) / double(p1 - p0));
 
                 // adds position `p` to the tried cell's chains
                 auto insert = [&](uint32_t p)
@@ -1198,21 +1172,18 @@ namespace misa77
                         const uint32_t len = lcp(t + p, t + q, p1 - p);
                         const double g = len * lit_bits - cmd_bits - dis_bits - log2_of[d];
                         if (len >= min_new_tok_match_len and g > best_gain)
-                            best_gain = g, best_len = len, best_dis = d, found = true,
-                            is_new = true;
+                            best_gain = g, best_len = len, best_dis = d, found = true, is_new = true;
                     };
                     if (p + 4 <= p1)
                     {
                         const uint32_t v = loadu4(t + p);
                         const uint64_t th = try_head[hash4(v, tried_bits)];
                         uint32_t steps = depth;
-                        for (uint32_t q = th >> 32 == try_id ? uint32_t(th) : nil;
-                             q != nil and steps;
+                        for (uint32_t q = th >> 32 == try_id ? uint32_t(th) : nil; q != nil and steps;
                              q = try_prev[q - p0], --steps)
                             try_new(q, v);
                         steps = depth;
-                        for (uint32_t q = head[hash4(v, decided_bits)]; q != nil and steps;
-                             q = prev[q], --steps)
+                        for (uint32_t q = head[hash4(v, decided_bits)]; q != nil and steps; q = prev[q], --steps)
                             try_new(q, v);
                     }
 
@@ -1241,8 +1212,7 @@ namespace misa77
                     bits += cmd_bits * double((run + max_lit - 1) / max_lit);
 
                 end_rep = rep;
-                return bits +
-                       std::min(entropy_bits(lit_hist, lit_cnt), entropy_bits(sub_hist, lit_cnt));
+                return bits + std::min(entropy_bits(lit_hist, lit_cnt), entropy_bits(sub_hist, lit_cnt));
             }
 
             // Sets `out[c]` to the stride picked for the `c`'th cell of block `src[bs, be)`,
@@ -1262,8 +1232,7 @@ namespace misa77
                 for (uint32_t c = first_cell; c <= last_cell; ++c)
                 {
                     // the cell is `text[p0, p1)`
-                    const uint32_t p0 = std::max(c * cell, bs) - bs,
-                                   p1 = std::min((c + 1) * cell, be) - bs;
+                    const uint32_t p0 = std::max(c * cell, bs) - bs, p1 = std::min((c + 1) * cell, be) - bs;
                     const uint32_t len = p1 - p0;
                     if (count_bits_len != len)
                     {
@@ -1279,8 +1248,7 @@ namespace misa77
                     {
                         const uint8_t* const from = src + bs;
                         for (uint32_t i = p0; i < p1; ++i)
-                            text[i] =
-                                stride ? uint8_t(from[i] - from[int64_t(i) - stride]) : from[i];
+                            text[i] = stride ? uint8_t(from[i] - from[int64_t(i) - stride]) : from[i];
                     };
 
                     // order-0 entropy of the cell as it is in `text`, in bits per byte
@@ -1476,8 +1444,8 @@ namespace misa77
                         const double bits = (e.k == entropy::kind::R ? 3.5 : 4.5) +
                                             (e.lit ? 1.5 + 1.2 * std::log2(double(e.lit)) : 0.3) +
                                             (e.len ? 0.8 + 1.3 * std::log2(double(e.len)) : 0.0);
-                        pt.cmd[c] = uint32_t(std::min(bits, 13.0) * price_table::unit) +
-                                    time_price(cyc_cmd + cyc_first);
+                        pt.cmd[c] =
+                            uint32_t(std::min(bits, 13.0) * price_table::unit) + time_price(cyc_cmd + cyc_first);
                     }
 
                     // every other byte costs 8 bits, and a flag costs 1 bit
@@ -1512,8 +1480,7 @@ namespace misa77
                     if (not c.huffman)
                         out[a] = 8 * price_table::unit;
                     else
-                        out[a] = uint32_t((c.len[a] ? double(c.len[a]) : unseen_bits) *
-                                          price_table::unit) +
+                        out[a] = uint32_t((c.len[a] ? double(c.len[a]) : unseen_bits) * price_table::unit) +
                                  time_price(cyc_huf);
                 }
             }
@@ -1556,16 +1523,13 @@ namespace misa77
                         const uint32_t cls = uint32_t(e.k);
                         bits = unseen_bits;
                         if (not same_block)
-                            bits = std::clamp(
-                                std::log2((total + 1) / (class_cnt[cls] + 0.5)) +
-                                    std::log2((class_cnt[cls] + 1) / (lit_cnt[cls][e.lit] + 0.5)) +
-                                    std::log2((class_cnt[cls] + 1) / (len_cnt[cls][e.len] + 0.5)) +
-                                    1,
-                                2.0,
-                                unseen_bits);
+                            bits = std::clamp(std::log2((total + 1) / (class_cnt[cls] + 0.5)) +
+                                                  std::log2((class_cnt[cls] + 1) / (lit_cnt[cls][e.lit] + 0.5)) +
+                                                  std::log2((class_cnt[cls] + 1) / (len_cnt[cls][e.len] + 0.5)) + 1,
+                                              2.0,
+                                              unseen_bits);
                     }
-                    prices.cmd[c] =
-                        uint32_t(bits * price_table::unit) + time_price(cyc_cmd + cyc_huf);
+                    prices.cmd[c] = uint32_t(bits * price_table::unit) + time_price(cyc_cmd + cyc_huf);
                 }
 
                 // Literals. We assume the next parse leads to the same plain or SUB choice.
@@ -1610,8 +1574,7 @@ namespace misa77
 
             std::vector<uint32_t> lanes;
             uint32_t lane_size = 0;
-            uint32_t *key[max_arrivals], *rep[max_arrivals], *cost[max_arrivals],
-                *link[max_arrivals];
+            uint32_t *key[max_arrivals], *rep[max_arrivals], *cost[max_arrivals], *link[max_arrivals];
 
             // A link says what the arrival's last step was.
             // `kind` = the token kind of the match it ended with, or `link_lit` for a literal.
@@ -1646,8 +1609,7 @@ namespace misa77
             // The rival is the arrival with the same repeat distance (`new_rep`). If there is none,
             // it is the worst one (an empty lane counts as worst).
             // Returns the rival's lane.
-            template <uint32_t K>
-            [[gnu::always_inline]] uint32_t rival(uint32_t q, uint32_t new_rep) const
+            template <uint32_t K> [[gnu::always_inline]] uint32_t rival(uint32_t q, uint32_t new_rep) const
             {
                 // on equal keys the first lane counts as worst
                 uint32_t j = 0;
@@ -1660,11 +1622,8 @@ namespace misa77
 
             // Offers an arrival at position `q`. It takes its rival's place if its key is lower.
             template <uint32_t K>
-            [[gnu::always_inline]] void offer(uint32_t q,
-                                              uint32_t new_key,
-                                              uint32_t new_cost,
-                                              uint32_t new_rep,
-                                              uint32_t new_link)
+            [[gnu::always_inline]] void
+            offer(uint32_t q, uint32_t new_key, uint32_t new_cost, uint32_t new_rep, uint32_t new_link)
             {
                 const uint32_t j = rival<K>(q, new_rep);
 
@@ -1680,15 +1639,13 @@ namespace misa77
             // long matches are common, so it wants the vector compare and not `lcp`.
             // Common prefix length of `a` and `b`, at most `max`.
             // Never reads `a[max]` or `b[max]` or beyond.
-            [[gnu::always_inline]] static uint32_t
-            lcp_wide(const uint8_t* a, const uint8_t* b, uint32_t max)
+            [[gnu::always_inline]] static uint32_t lcp_wide(const uint8_t* a, const uint8_t* b, uint32_t max)
             {
                 constexpr uint32_t width = uint32_t(vector_width);
                 uint32_t i = 0;
                 while (i + width <= max)
                 {
-                    const uint32_t l =
-                        uint32_t(isa_lib::lcp(isa_lib::loadvec(a + i), isa_lib::loadvec(b + i)));
+                    const uint32_t l = uint32_t(isa_lib::lcp(isa_lib::loadvec(a + i), isa_lib::loadvec(b + i)));
                     i += l;
                     if (l < width)
                         return i;
@@ -1732,8 +1689,7 @@ namespace misa77
                         uint32_t has_rep = 0, beats_rep = 0, beats_any = 0;
                         for (uint32_t k = 0; k < K; ++k)
                         {
-                            const uint32_t lower =
-                                isa_lib::addltmask8(price + len, base, key[k] + q);
+                            const uint32_t lower = isa_lib::addltmask8(price + len, base, key[k] + q);
                             const uint32_t same = isa_lib::eqmask8(rep[k] + q, dis, 0);
                             has_rep |= same, beats_rep |= same & lower, beats_any |= lower;
                         }
@@ -1772,16 +1728,14 @@ namespace misa77
             // `K` = number of arrivals kept per position.
             // `matches` = the block's matches. `start_rep` = the repeat distance at its start.
             template <uint32_t K>
-            void
-            parse(const uint8_t* v, uint32_t len, const match_lists& matches, uint32_t start_rep)
+            void parse(const uint8_t* v, uint32_t len, const match_lists& matches, uint32_t start_rep)
             {
                 for (uint32_t j = 0; j < K; ++j)
                 {
                     std::fill(key[j], key[j] + len + 1 + lane_pad, empty_key);
                     std::fill(rep[j], rep[j] + len + 1 + lane_pad, 0u);
                 }
-                key[0][0] = 0, cost[0][0] = 0, rep[0][0] = start_rep,
-                link[0][0] = make_link(0, link_lit, 0);
+                key[0][0] = 0, cost[0][0] = 0, rep[0][0] = start_rep, link[0][0] = make_link(0, link_lit, 0);
 
                 // positions before this are inside a match that was taken outright
                 uint32_t skip_until = 0;
@@ -1823,21 +1777,12 @@ namespace misa77
                         for (uint32_t j = 0; j < cnt; ++j)
                             if (rep_len[j] >= nice_len)
                             {
-                                relax<K>(i,
-                                         j,
-                                         a_cost[j],
-                                         a_run[j],
-                                         tk_rep,
-                                         a_rep[j],
-                                         rep_len[j],
-                                         rep_len[j],
-                                         0);
+                                relax<K>(i, j, a_cost[j], a_run[j], tk_rep, a_rep[j], rep_len[j], rep_len[j], 0);
                                 shortest = std::min(shortest, rep_len[j]);
                             }
                         if (m_end > m_begin)
                         {
-                            const uint32_t l = std::min(m_end[-1].len, max_len),
-                                           dis = m_end[-1].dis;
+                            const uint32_t l = std::min(m_end[-1].len, max_len), dis = m_end[-1].dis;
                             if (l >= nice_len and dis != a_rep[best])
                             {
                                 const uint32_t kind = kind_of(dis);
@@ -1860,15 +1805,10 @@ namespace misa77
                     // a literal, from every arrival
                     for (uint32_t j = 0; j < cnt; ++j)
                     {
-                        const uint8_t byte =
-                            prices.sub ? uint8_t(at[0] - at[-int64_t(a_rep[j])]) : at[0];
+                        const uint8_t byte = prices.sub ? uint8_t(at[0] - at[-int64_t(a_rep[j])]) : at[0];
                         const uint32_t c = a_cost[j] + prices.lit[byte];
                         const uint32_t run = a_run[j] + 1;
-                        offer<K>(i + 1,
-                                 c + prices.run_extra_price(run),
-                                 c,
-                                 a_rep[j],
-                                 make_link(run, link_lit, j));
+                        offer<K>(i + 1, c + prices.run_extra_price(run), c, a_rep[j], make_link(run, link_lit, j));
                     }
 
                     // a match at the repeat distance, from every arrival
@@ -1888,15 +1828,7 @@ namespace misa77
                         if (dis == a_rep[best])
                             continue;
                         const uint32_t kind = kind_of(dis);
-                        relax<K>(i,
-                                 best,
-                                 a_cost[best],
-                                 a_run[best],
-                                 kind,
-                                 dis,
-                                 lo,
-                                 l,
-                                 prices.offset_price(kind, dis));
+                        relax<K>(i, best, a_cost[best], a_run[best], kind, dis, lo, l, prices.offset_price(kind, dis));
                     }
                 }
 
@@ -1981,8 +1913,7 @@ namespace misa77
                     }
 
                     // [literal-only commands][carrying command][match-only commands]
-                    const uint32_t len_t = std::min(t.len, len_tab),
-                                   run_t = std::min(t.lits, run_tab);
+                    const uint32_t len_t = std::min(t.len, len_tab), run_t = std::min(t.lits, run_tab);
                     const uint32_t c = prices.carry_cmd[class_of(t.kind)][run_t][len_t];
                     put_lit_cmds(t.lits - codebook[c].lit);
                     st.cmd.put(uint8_t(c));
@@ -2030,8 +1961,7 @@ namespace misa77
                     c.huffman = false, c.size = b.n, c.cost = double(b.n);
                     const uint64_t coded = huffman_encoder::coded_size(b.v.data(), b.n, c.len);
                     const double coded_cost =
-                        double(coded) +
-                        double(lambda) * (cyc_huf * double(b.n) + huf_setup) / 1000.0;
+                        double(coded) + double(lambda) * (cyc_huf * double(b.n) + huf_setup) / 1000.0;
                     if (coded_cost < c.cost)
                         c.huffman = true, c.size = uint32_t(coded), c.cost = coded_cost;
                 }
@@ -2042,8 +1972,7 @@ namespace misa77
             // The `code_id` of the format's stream `s` in a block made of `st`.
             static uint32_t code_id_of(const streams& st, uint32_t s)
             {
-                constexpr uint32_t id[stream_cnt] = {
-                    c_cmd, c_lit, c_o1, c_o2l, c_o2h, c_o3l, c_o3m, c_o3h, c_f1, c_f2};
+                constexpr uint32_t id[stream_cnt] = {c_cmd, c_lit, c_o1, c_o2l, c_o2h, c_o3l, c_o3m, c_o3h, c_f1, c_f2};
                 return s == s_lit and st.sub ? uint32_t(c_lit_sub) : id[s];
             }
 
@@ -2063,8 +1992,7 @@ namespace misa77
             // Writes the block of the analysed streams `st` at `out`. Returns its end.
             // `block_strides` = one stride per cell for a DELTA block, empty otherwise.
             // `out` needs `huffman_encoder::write_slack` bytes past the block.
-            static uint8_t*
-            write_block(const streams& st, const std::vector<uint8_t>& block_strides, uint8_t* out)
+            static uint8_t* write_block(const streams& st, const std::vector<uint8_t>& block_strides, uint8_t* out)
             {
                 auto put = [&](uint64_t v, uint64_t bytes)
                 {
@@ -2079,9 +2007,7 @@ namespace misa77
 
                 // [mode][cmd_cnt][lit_cnt][o1_cnt][o2_cnt][o3_cnt][coded][strides]
                 // [size per coded stream]
-                put((st.sub ? mode_sub : mode_vanilla) |
-                        (block_strides.empty() ? mode_vanilla : mode_delta),
-                    1);
+                put((st.sub ? mode_sub : mode_vanilla) | (block_strides.empty() ? mode_vanilla : mode_delta), 1);
                 put(st.cmd.n, cnt_bytes), put(st.lit[0].n, cnt_bytes);
                 put(st.o1.n, cnt_bytes), put(st.o2[0].n, cnt_bytes), put(st.o3[0].n, cnt_bytes);
                 put(coded, 2);
@@ -2147,23 +2073,17 @@ namespace misa77
                 memcpy(local_text.data(), src + local_begin, local_end - local_begin);
                 for (uint32_t c = 0; c < cell_cnt; ++c)
                     if (const uint32_t stride = strides[c])
-                        for (uint32_t i = cell_begin(c),
-                                      e = std::min((first_cell + c + 1) * cell, be);
-                             i < e;
-                             ++i)
+                        for (uint32_t i = cell_begin(c), e = std::min((first_cell + c + 1) * cell, be); i < e; ++i)
                             local_text[i - local_begin] = uint8_t(src[i] - src[i - stride]);
 
                 // The parse reads back as far as the window, and matches at the block's end are
                 // compared a little past it.
                 constexpr uint32_t slack = 64;
-                delta_text_begin =
-                    bs > tree_finder::window + slack ? bs - tree_finder::window - slack : 0;
+                delta_text_begin = bs > tree_finder::window + slack ? bs - tree_finder::window - slack : 0;
                 const uint32_t text_end = std::min(n, be + slack);
                 delta_text.resize(text_end - delta_text_begin);
                 memcpy(delta_text.data(), src + delta_text_begin, bs - delta_text_begin);
-                memcpy(delta_text.data() + (bs - delta_text_begin),
-                       local_text.data() + (bs - local_begin),
-                       be - bs);
+                memcpy(delta_text.data() + (bs - delta_text_begin), local_text.data() + (bs - local_begin), be - bs);
                 memcpy(delta_text.data() + (be - delta_text_begin), src + be, text_end - be);
 
                 local_finder.init(local_text.data(), local_end - local_begin);
@@ -2200,14 +2120,11 @@ namespace misa77
                         // plain bytes at the target, and at the source
                         const uint32_t target_len = next_delta_pos(p, bs, be) - p;
                         if (target_len >= min_new_tok_match_len)
-                            for (uint32_t k = plain_matches.first[i];
-                                 k < plain_matches.first[i + 1];
-                                 ++k)
+                            for (uint32_t k = plain_matches.first[i]; k < plain_matches.first[i + 1]; ++k)
                             {
                                 const match m = plain_matches.all[k];
                                 const uint32_t q = p - m.dis;
-                                const uint32_t len =
-                                    std::min({m.len, target_len, next_delta_pos(q, bs, be) - q});
+                                const uint32_t len = std::min({m.len, target_len, next_delta_pos(q, bs, be) - q});
                                 if (len >= min_new_tok_match_len)
                                     from_plain[plain_cnt++] = {len, m.dis};
                             }
@@ -2219,8 +2136,7 @@ namespace misa77
                     while (a < local_cnt or b < plain_cnt)
                     {
                         const bool take_local =
-                            b >= plain_cnt or
-                            (a < local_cnt and from_local[a].dis <= from_plain[b].dis);
+                            b >= plain_cnt or (a < local_cnt and from_local[a].dis <= from_plain[b].dis);
                         const match m = take_local ? from_local[a++] : from_plain[b++];
                         if (m.len > longest)
                             delta_matches.all.push_back(m), longest = m.len;
@@ -2243,9 +2159,8 @@ namespace misa77
                 const uint32_t form_cnt = delta_proposed ? 2 : 1;
 
                 // the block's first byte and its matches, per form
-                const uint8_t* const text[2] = {
-                    src + bs,
-                    delta_proposed ? delta_text.data() + (bs - delta_text_begin) : nullptr};
+                const uint8_t* const text[2] = {src + bs,
+                                                delta_proposed ? delta_text.data() + (bs - delta_text_begin) : nullptr};
                 const match_lists* const matches[2] = {&plain_matches, &delta_matches};
 
                 // one parse with one arrival, whose analysed streams go to `st`
@@ -2287,8 +2202,7 @@ namespace misa77
                 // The form whose first parse gives the smaller block goes on. Plain on ties.
                 const uint32_t stride_cnt = uint32_t(strides.size());
                 uint32_t form = 0;
-                if (form_cnt == 2 and
-                    block_bytes(*first_parse[1], stride_cnt) < block_bytes(*first_parse[0], 0))
+                if (form_cnt == 2 and block_bytes(*first_parse[1], stride_cnt) < block_bytes(*first_parse[0], 0))
                     form = 1;
                 const uint32_t end_rep = second_parse(form);
 
@@ -2337,8 +2251,7 @@ namespace misa77
                     const uint32_t end = uint32_t(span_end - base);
                     for (uint32_t bs = uint32_t(at - base); bs < end;)
                     {
-                        const uint32_t be =
-                            std::min((bs / uint32_t(block_size) + 1) * uint32_t(block_size), end);
+                        const uint32_t be = std::min((bs / uint32_t(block_size) + 1) * uint32_t(block_size), end);
                         out = block(s, text_len, bs, be, out);
                         bs = be;
                     }
@@ -2352,10 +2265,8 @@ namespace misa77
     // Returns number of bytes written to `dst`, and 0 on failure.
     // `isa_lib` is ISA-dependent.
     template <class isa_lib>
-    uint64_t entropy_optimal_cimpl(const uint8_t* __restrict src,
-                                   uint64_t src_size,
-                                   uint8_t* __restrict dst,
-                                   uint64_t dst_cap)
+    uint64_t
+    entropy_optimal_cimpl(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap)
     {
         using namespace entropy;
         using namespace entropy_optimal_detail;
@@ -2375,8 +2286,7 @@ namespace misa77
 
         // state is sized to the largest block, which is smaller than `block_size` for a small input
         const uint64_t body = src_size - suffix_size - prefix_size;
-        const auto enc =
-            std::make_unique<encoder<isa_lib>>(uint32_t(std::min<uint64_t>(block_size, body)));
+        const auto enc = std::make_unique<encoder<isa_lib>>(uint32_t(std::min<uint64_t>(block_size, body)));
         uint8_t* out = enc->encode(src, src_size, dst + header_size);
 
         // the raw prefix and suffix
