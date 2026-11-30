@@ -30,8 +30,8 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
-#include <new>
 #include <misa77/misa77.h>
+#include <new>
 #include <string>
 #include <string_view>
 #include <sys/mman.h>
@@ -98,14 +98,14 @@ namespace
                 double codec_s,
                 double total_s)
     {
-        const double ratio = double(std::max(in_bytes, out_bytes)) /
-                             double(std::max<uint64_t>(std::min(in_bytes, out_bytes), 1));
+        const double ratio =
+            double(std::max(in_bytes, out_bytes)) / double(std::max<uint64_t>(std::min(in_bytes, out_bytes), 1));
         const double mbps = double(speed_bytes) / 1e6 / std::max(codec_s, 1e-9);
         std::cerr << "misa: " << in_path << " -> " << out_path << '\n'
-                  << "misa: " << with_commas(in_bytes) << " -> " << with_commas(out_bytes)
-                  << " bytes (ratio " << fixed(ratio, 3) << ")\n"
-                  << "misa: codec " << fixed(codec_s, 3) << " s (" << fixed(mbps, 1)
-                  << " MB/s), total " << fixed(total_s, 2) << " s\n";
+                  << "misa: " << with_commas(in_bytes) << " -> " << with_commas(out_bytes) << " bytes (ratio "
+                  << fixed(ratio, 3) << ")\n"
+                  << "misa: codec " << fixed(codec_s, 3) << " s (" << fixed(mbps, 1) << " MB/s), total "
+                  << fixed(total_s, 2) << " s\n";
     }
 
     // A memory-mapped file, with two uses:
@@ -220,12 +220,8 @@ namespace
     // ---- codec actions ----
 
     // Returns the final output-file size; `codec_s` gets the library-call time alone.
-    uint64_t compress_to(const uint8_t* in,
-                         uint64_t n,
-                         const std::string& outpath,
-                         bool force,
-                         misa77::config cfg,
-                         double& codec_s)
+    uint64_t compress_to(
+        const uint8_t* in, uint64_t n, const std::string& outpath, bool force, misa77::config cfg, double& codec_s)
     {
         ensure_overwritable(outpath, force);
         const uint64_t cap = HEADER_SIZE + misa77::compress_bound(n, cfg);
@@ -233,9 +229,9 @@ namespace
 
         uint8_t* buf = out.data();
         std::memcpy(buf, MAGIC, 4);
-        buf[4] = cfg.level >= misa77::config::entropy_lb ? VERSION_ENTROPY
-                 : cfg.level >= misa77::config::heavy_lb ? VERSION_HEAVY
-                                                         : VERSION_LIGHT;
+        buf[4] = cfg.level >= misa77::config::min_elz_level  ? VERSION_ENTROPY
+                 : cfg.level == misa77::config::max_lz_level ? VERSION_HEAVY
+                                                             : VERSION_LIGHT;
         buf[5] = 0;
 
         const auto t0 = clk::now();
@@ -251,17 +247,15 @@ namespace
     }
 
     // Returns the decompressed size; `codec_s` gets the library-call time alone.
-    uint64_t decompress_to(
-        const uint8_t* in, uint64_t n, const std::string& outpath, bool force, double& codec_s)
+    uint64_t decompress_to(const uint8_t* in, uint64_t n, const std::string& outpath, bool force, double& codec_s)
     {
         if (n < HEADER_SIZE + 8)
             die("input is too small to be a misa77 file");
         if (std::memcmp(in, MAGIC, 4) != 0)
             die("not a misa77 file (bad magic)");
         if (in[4] != VERSION_LIGHT and in[4] != VERSION_HEAVY and in[4] != VERSION_ENTROPY)
-            die("unsupported misa77 version " + std::to_string(int(in[4])) +
-                " (this build reads v" + std::to_string(int(VERSION_LIGHT)) + ", v" +
-                std::to_string(int(VERSION_HEAVY)) + " and v" +
+            die("unsupported misa77 version " + std::to_string(int(in[4])) + " (this build reads v" +
+                std::to_string(int(VERSION_LIGHT)) + ", v" + std::to_string(int(VERSION_HEAVY)) + " and v" +
                 std::to_string(int(VERSION_ENTROPY)) + ")");
         if (in[5] != 0)
             die("unsupported misa77 flags: " + std::to_string(int(in[5])));
@@ -316,7 +310,8 @@ namespace
 
         uint64_t cap = 0;
         for (int l = lo; l <= hi; ++l)
-            cap = std::max(cap, misa77::compress_bound(n, misa77::config(static_cast<int8_t>(l))));
+            if (misa77::config::valid_level(l))
+                cap = std::max(cap, misa77::compress_bound(n, misa77::config(static_cast<int8_t>(l))));
         const uint64_t dcap = misa77::decompressed_buffer_bound(n);
 
         // new[] without value-initialisation; the memsets below fault the pages in, so that
@@ -342,6 +337,9 @@ namespace
         const std::string name = fs::path(path).filename().string();
         for (int l = lo; l <= hi; ++l)
         {
+            // a range may span the gap between the two groups of levels
+            if (!misa77::config::valid_level(l))
+                continue;
             const misa77::config cfg(static_cast<int8_t>(l));
 
             auto t0 = clk::now();
@@ -398,11 +396,12 @@ namespace
     {
         int lvl = 0;
         const auto res = std::from_chars(s.data(), s.data() + s.size(), lvl);
-        if (res.ec != std::errc() || res.ptr != s.data() + s.size() ||
-            lvl < misa77::config::min_level || lvl > misa77::config::max_level)
+        if (res.ec != std::errc() || res.ptr != s.data() + s.size() || !misa77::config::valid_level(lvl))
             die("invalid --level value '" + std::string(whole) + "' (want an integer in [" +
-                std::to_string(int(misa77::config::min_level)) + ", " +
-                std::to_string(int(misa77::config::max_level)) + "])");
+                std::to_string(int(misa77::config::min_lz_level)) + ", " +
+                std::to_string(int(misa77::config::max_lz_level)) + "] or [" +
+                std::to_string(int(misa77::config::min_elz_level)) + ", " +
+                std::to_string(int(misa77::config::max_elz_level)) + "])");
         return lvl;
     }
 
@@ -452,16 +451,20 @@ namespace
               "  -v, --verbose       report sizes, ratio and timing (to stderr)\n\n"
               "COMPRESS OPTIONS\n"
               "  -l, --level N       compression level, "
-           << int(misa77::config::min_level) << ".." << int(misa77::config::max_level)
-           << "                 [default " << int(misa77::config::default_level)
+           << int(misa77::config::min_lz_level) << ".." << int(misa77::config::max_lz_level) << " or "
+           << int(misa77::config::min_elz_level) << ".." << int(misa77::config::max_elz_level) << "        [default "
+           << int(misa77::config::default_level)
            << "]\n"
-              "                      -1 = fastest compression, 0 = fast compression,\n"
-              "                      1 = faster decompression, 2 = better ratio,\n"
-              "                      3 = best ratio (slow compression, good decode speed),\n"
-              "                      4 = large-window format: wins on big inputs\n"
-              "                          (slow compression, good decode speed)\n"
-              "                      5 = entropy-coded format: best ratio\n"
-              "                          (slowest compression, slower decode)\n\n"
+              "                      1..6 = fastest decompression\n"
+              "                      1 = fastest compression, 2 = fast compression,\n"
+              "                      3 = faster decompression, 4 = better ratio,\n"
+              "                      5 = best ratio (slow compression),\n"
+              "                      6 = large-window format: wins on big inputs\n"
+              "                          (slow compression)\n"
+              "                      11..13 = entropy-coded format: much better ratio,\n"
+              "                          slower decompression\n"
+              "                      11 = fast compression, 12 = better ratio,\n"
+              "                      13 = best ratio (slowest compression)\n\n"
               "BENCH OPTIONS\n"
               "  -l, --level N|A:B   one level, or the levels A to B         [default all]\n"
               "  -t, --time SECONDS  decompression time budget per level     [default 3]\n"
@@ -505,7 +508,7 @@ namespace
         bool have_input = false, have_output = false, force = false, verbose = false;
         misa77::config cfg;
         bool have_level = false, have_time = false;
-        int bench_lo = misa77::config::min_level, bench_hi = misa77::config::max_level;
+        int bench_lo = misa77::config::min_lz_level, bench_hi = misa77::config::max_elz_level;
         double bench_s = 3;
 
         for (int i = 2; i < argc; ++i)
@@ -562,8 +565,7 @@ namespace
             const std::string outpath = have_output ? output : input + ".misa77";
             reject_self_overwrite(input, outpath);
             double codec_s = 0;
-            const uint64_t out_bytes =
-                compress_to(in.data(), in.size(), outpath, force, cfg, codec_s);
+            const uint64_t out_bytes = compress_to(in.data(), in.size(), outpath, force, cfg, codec_s);
             if (verbose)
                 report(input, outpath, in.size(), out_bytes, in.size(), codec_s, seconds_since(t0));
         }

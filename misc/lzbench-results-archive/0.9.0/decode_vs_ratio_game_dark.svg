@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1040" width="960" height="1040" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Decode throughput versus compression ratio on a game asset corpus, whole file and in 256 KiB and 64 KiB blocks">
+<rect width="960" height="1040" rx="10" fill="#191919"/>
+<text x="64" y="34" font-size="18" font-weight="600" fill="#efefef">Decode throughput vs compression ratio, game assets</text>
+<text x="64" y="56" font-size="13" fill="#9c9c9c">263 MB game asset corpus, single thread, Intel i7-14650HX</text>
+<text x="64" y="78" font-size="12" fill="#9c9c9c"><tspan dx="0" fill="#338ced" font-size="19" dy="2">●</tspan><tspan dx="4" dy="-2">misa77</tspan><tspan dx="18" fill="#00a888" font-size="19" dy="2">●</tspan><tspan dx="4" dy="-2">other LZ, no entropy coder</tspan><tspan dx="18" fill="#e76624" font-size="19" dy="2">●</tspan><tspan dx="4" dy="-2">entropy-coded (LZ + Huffman/FSE/range, BWT)</tspan></text>
+<line x1="814" x2="836" y1="74" y2="74" stroke="#efefef" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="843" y="78" font-size="12" fill="#9c9c9c">Pareto frontier</text>
+<text x="64" y="109" font-size="13" font-weight="600" fill="#efefef">Whole file</text>
+<line x1="64" x2="932" y1="132.7" y2="132.7" stroke="#303030"/>
+<text x="56" y="136.7" font-size="12" text-anchor="end" fill="#9c9c9c">30%</text>
+<line x1="64" x2="932" y1="206.2" y2="206.2" stroke="#303030"/>
+<text x="56" y="210.2" font-size="12" text-anchor="end" fill="#9c9c9c">40%</text>
+<line x1="64" x2="932" y1="279.8" y2="279.8" stroke="#303030"/>
+<text x="56" y="283.8" font-size="12" text-anchor="end" fill="#9c9c9c">50%</text>
+<line x1="64" x2="932" y1="353.3" y2="353.3" stroke="#303030"/>
+<text x="56" y="357.3" font-size="12" text-anchor="end" fill="#9c9c9c">60%</text>
+<line x1="127.2" x2="127.2" y1="118" y2="368" stroke="#303030"/>
+<text x="127.2" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">10</text>
+<line x1="222.7" x2="222.7" y1="118" y2="368" stroke="#303030"/>
+<text x="222.7" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">100</text>
+<line x1="366.0" x2="366.0" y1="118" y2="368" stroke="#303030"/>
+<text x="366.0" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">500</text>
+<line x1="462.5" x2="462.5" y1="118" y2="368" stroke="#303030"/>
+<text x="462.5" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">1,000</text>
+<line x1="589.9" x2="589.9" y1="118" y2="368" stroke="#303030"/>
+<text x="589.9" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">2,000</text>
+<line x1="682.5" x2="682.5" y1="118" y2="368" stroke="#303030"/>
+<text x="682.5" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">3,000</text>
+<line x1="757.9" x2="757.9" y1="118" y2="368" stroke="#303030"/>
+<text x="757.9" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">4,000</text>
+<line x1="822.7" x2="822.7" y1="118" y2="368" stroke="#303030"/>
+<text x="822.7" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">5,000</text>
+<line x1="880.1" x2="880.1" y1="118" y2="368" stroke="#303030"/>
+<text x="880.1" y="385" font-size="12" text-anchor="middle" fill="#9c9c9c">6,000</text>
+<line x1="64" x2="932" y1="368" y2="368" stroke="#555555"/>
+<path d="M775.3,333.0 L814.4,319.2 L863.5,307.9 L791.5,289.8 L795.7,274.9 L847.4,237.1" fill="none" stroke="#338ced" stroke-width="2" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M612.1,181.2 L608.2,166.0 L618.1,152.3" fill="none" stroke="#338ced" stroke-width="2" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M661.0,253.3 L668.6,252.0" fill="none" stroke="#00a888" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M615.1,283.1 L582.6,252.1" fill="none" stroke="#00a888" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M766.5,344.7 L714.4,281.6 L559.6,239.5" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M427.1,232.2 L418.8,203.6 L425.6,193.2 L426.9,192.0 L389.3,168.3 L386.7,168.1" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M273.4,188.4 L273.4,185.2" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M186.9,136.9 L186.9,136.4" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M863.5,307.9 L847.4,237.1 L618.1,152.3 L186.9,136.4" fill="none" stroke="#efefef" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="680.8" cy="310.9" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="661.0" cy="253.3" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="668.6" cy="252.0" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="615.1" cy="283.1" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="582.6" cy="252.1" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="766.5" cy="344.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="714.4" cy="281.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="559.6" cy="239.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="427.1" cy="232.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="418.8" cy="203.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="425.6" cy="193.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="426.9" cy="192.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="389.3" cy="168.3" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="386.7" cy="168.1" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="265.6" cy="210.9" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="357.7" cy="200.9" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="273.4" cy="188.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="273.4" cy="185.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="186.9" cy="136.9" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="186.9" cy="136.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="124.3" cy="180.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="151.2" cy="195.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="775.3" cy="333.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="814.4" cy="319.2" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="863.5" cy="307.9" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="791.5" cy="289.8" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="795.7" cy="274.9" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="847.4" cy="237.1" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="612.1" cy="181.2" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="608.2" cy="166.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="618.1" cy="152.3" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="784.3" y="347.0" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">misa77 1</text>
+<text x="812.4" y="308.2" font-size="12.5" text-anchor="middle" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">2</text>
+<text x="872.5" y="311.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">3 (default)</text>
+<text x="782.5" y="293.8" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">4</text>
+<text x="786.7" y="278.9" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">5</text>
+<text x="856.4" y="241.1" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">6</text>
+<text x="602.1" y="189.2" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">11</text>
+<text x="598.2" y="170.0" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">12</text>
+<text x="628.1" y="154.3" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">misa77 13</text>
+<text x="680.8" y="300.9" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lz4</text>
+<text x="677.6" y="256.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lz4hc -9, -12</text>
+<text x="607.1" y="287.1" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lzav -1</text>
+<text x="577.6" y="267.1" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lzav -2</text>
+<text x="758.5" y="348.7" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -3</text>
+<text x="722.4" y="285.6" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -5</text>
+<text x="559.6" y="229.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -7</text>
+<text x="435.1" y="236.2" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zstd -1</text>
+<text x="394.7" y="172.1" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zstd -22</text>
+<text x="257.6" y="214.9" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zlib -9</text>
+<text x="357.7" y="219.9" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">libdeflate -12</text>
+<text x="273.4" y="175.2" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">brotli -5, -8</text>
+<text x="186.9" y="155.4" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">xz -6, -9</text>
+<text x="120.3" y="170.5" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">bzip3 -5</text>
+<text x="151.2" y="214.8" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">bzip2 -9</text>
+<text x="64" y="415" font-size="13" font-weight="600" fill="#efefef">256 KiB blocks</text>
+<line x1="64" x2="932" y1="438.7" y2="438.7" stroke="#303030"/>
+<text x="56" y="442.7" font-size="12" text-anchor="end" fill="#9c9c9c">30%</text>
+<line x1="64" x2="932" y1="512.2" y2="512.2" stroke="#303030"/>
+<text x="56" y="516.2" font-size="12" text-anchor="end" fill="#9c9c9c">40%</text>
+<line x1="64" x2="932" y1="585.8" y2="585.8" stroke="#303030"/>
+<text x="56" y="589.8" font-size="12" text-anchor="end" fill="#9c9c9c">50%</text>
+<line x1="64" x2="932" y1="659.3" y2="659.3" stroke="#303030"/>
+<text x="56" y="663.3" font-size="12" text-anchor="end" fill="#9c9c9c">60%</text>
+<line x1="127.2" x2="127.2" y1="424" y2="674" stroke="#303030"/>
+<text x="127.2" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">10</text>
+<line x1="222.7" x2="222.7" y1="424" y2="674" stroke="#303030"/>
+<text x="222.7" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">100</text>
+<line x1="366.0" x2="366.0" y1="424" y2="674" stroke="#303030"/>
+<text x="366.0" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">500</text>
+<line x1="462.5" x2="462.5" y1="424" y2="674" stroke="#303030"/>
+<text x="462.5" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">1,000</text>
+<line x1="589.9" x2="589.9" y1="424" y2="674" stroke="#303030"/>
+<text x="589.9" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">2,000</text>
+<line x1="682.5" x2="682.5" y1="424" y2="674" stroke="#303030"/>
+<text x="682.5" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">3,000</text>
+<line x1="757.9" x2="757.9" y1="424" y2="674" stroke="#303030"/>
+<text x="757.9" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">4,000</text>
+<line x1="822.7" x2="822.7" y1="424" y2="674" stroke="#303030"/>
+<text x="822.7" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">5,000</text>
+<line x1="880.1" x2="880.1" y1="424" y2="674" stroke="#303030"/>
+<text x="880.1" y="691" font-size="12" text-anchor="middle" fill="#9c9c9c">6,000</text>
+<line x1="64" x2="932" y1="674" y2="674" stroke="#555555"/>
+<path d="M770.9,642.3 L809.7,628.9 L858.0,617.9 L785.1,600.0 L789.2,585.5 L840.2,558.0" fill="none" stroke="#338ced" stroke-width="2" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M598.3,504.6 L595.3,486.2 L609.1,472.8" fill="none" stroke="#338ced" stroke-width="2" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M660.3,563.5 L668.0,562.3" fill="none" stroke="#00a888" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M617.7,604.8 L583.3,578.7" fill="none" stroke="#00a888" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M706.7,645.9 L659.4,589.3 L528.1,546.3" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M421.3,539.5 L418.3,522.3 L419.8,507.8 L383.6,490.6 L378.7,488.0 L378.5,488.0" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M269.5,497.7 L269.1,496.1" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M183.8,456.1 L182.7,456.1" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M858.0,617.9 L840.2,558.0 L609.1,472.8 L183.8,456.1" fill="none" stroke="#efefef" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="681.0" cy="618.7" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="660.3" cy="563.5" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="668.0" cy="562.3" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="617.7" cy="604.8" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="583.3" cy="578.7" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="706.7" cy="645.9" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="659.4" cy="589.3" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="528.1" cy="546.3" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="421.3" cy="539.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="418.3" cy="522.3" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="419.8" cy="507.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="383.6" cy="490.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="378.7" cy="488.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="378.5" cy="488.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="265.2" cy="518.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="355.9" cy="508.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="269.5" cy="497.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="269.1" cy="496.1" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="183.8" cy="456.1" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="182.7" cy="456.1" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="126.0" cy="482.1" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="153.1" cy="503.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="770.9" cy="642.3" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="809.7" cy="628.9" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="858.0" cy="617.9" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="785.1" cy="600.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="789.2" cy="585.5" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="840.2" cy="558.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="598.3" cy="504.6" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="595.3" cy="486.2" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="609.1" cy="472.8" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="779.9" y="656.3" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">misa77 1</text>
+<text x="807.7" y="617.9" font-size="12.5" text-anchor="middle" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">2</text>
+<text x="867.0" y="621.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">3 (default)</text>
+<text x="776.1" y="604.0" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">4</text>
+<text x="780.2" y="589.5" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">5</text>
+<text x="849.2" y="562.0" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">6</text>
+<text x="588.3" y="512.6" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">11</text>
+<text x="585.3" y="490.2" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">12</text>
+<text x="619.1" y="474.8" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">misa77 13</text>
+<text x="681.0" y="608.7" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lz4</text>
+<text x="677.0" y="566.3" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lz4hc -9, -12</text>
+<text x="609.7" y="608.8" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lzav -1</text>
+<text x="578.3" y="593.7" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lzav -2</text>
+<text x="698.7" y="649.9" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -3</text>
+<text x="667.4" y="593.3" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -5</text>
+<text x="528.1" y="536.3" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -7</text>
+<text x="429.3" y="543.5" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zstd -1</text>
+<text x="386.5" y="492.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zstd -22</text>
+<text x="257.2" y="522.4" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zlib -9</text>
+<text x="355.9" y="527.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">libdeflate -12</text>
+<text x="269.1" y="486.1" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">brotli -5, -8</text>
+<text x="182.7" y="475.1" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">xz -6, -9</text>
+<text x="122.0" y="472.1" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">bzip3 -5</text>
+<text x="153.1" y="522.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">bzip2 -9</text>
+<text x="64" y="721" font-size="13" font-weight="600" fill="#efefef">64 KiB blocks</text>
+<line x1="64" x2="932" y1="744.7" y2="744.7" stroke="#303030"/>
+<text x="56" y="748.7" font-size="12" text-anchor="end" fill="#9c9c9c">30%</text>
+<line x1="64" x2="932" y1="818.2" y2="818.2" stroke="#303030"/>
+<text x="56" y="822.2" font-size="12" text-anchor="end" fill="#9c9c9c">40%</text>
+<line x1="64" x2="932" y1="891.8" y2="891.8" stroke="#303030"/>
+<text x="56" y="895.8" font-size="12" text-anchor="end" fill="#9c9c9c">50%</text>
+<line x1="64" x2="932" y1="965.3" y2="965.3" stroke="#303030"/>
+<text x="56" y="969.3" font-size="12" text-anchor="end" fill="#9c9c9c">60%</text>
+<line x1="127.2" x2="127.2" y1="730" y2="980" stroke="#303030"/>
+<text x="127.2" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">10</text>
+<line x1="222.7" x2="222.7" y1="730" y2="980" stroke="#303030"/>
+<text x="222.7" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">100</text>
+<line x1="366.0" x2="366.0" y1="730" y2="980" stroke="#303030"/>
+<text x="366.0" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">500</text>
+<line x1="462.5" x2="462.5" y1="730" y2="980" stroke="#303030"/>
+<text x="462.5" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">1,000</text>
+<line x1="589.9" x2="589.9" y1="730" y2="980" stroke="#303030"/>
+<text x="589.9" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">2,000</text>
+<line x1="682.5" x2="682.5" y1="730" y2="980" stroke="#303030"/>
+<text x="682.5" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">3,000</text>
+<line x1="757.9" x2="757.9" y1="730" y2="980" stroke="#303030"/>
+<text x="757.9" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">4,000</text>
+<line x1="822.7" x2="822.7" y1="730" y2="980" stroke="#303030"/>
+<text x="822.7" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">5,000</text>
+<line x1="880.1" x2="880.1" y1="730" y2="980" stroke="#303030"/>
+<text x="880.1" y="997" font-size="12" text-anchor="middle" fill="#9c9c9c">6,000</text>
+<line x1="64" x2="932" y1="980" y2="980" stroke="#555555"/>
+<path d="M765.6,958.6 L801.0,946.5 L846.3,936.0 L771.0,918.8 L775.4,906.0 L826.6,876.9" fill="none" stroke="#338ced" stroke-width="2" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M576.8,823.2 L577.2,807.4 L592.8,793.2" fill="none" stroke="#338ced" stroke-width="2" stroke-opacity="1" stroke-linejoin="round"/>
+<path d="M658.8,882.4 L666.6,881.5" fill="none" stroke="#00a888" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M582.8,917.0 L588.0,902.2" fill="none" stroke="#00a888" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M694.3,952.4 L650.2,906.8 L490.7,862.4" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M415.4,853.5 L399.7,831.1 L410.9,825.4 L383.2,811.0 L378.2,808.0 L378.2,807.9" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M264.7,812.7 L263.4,811.6" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M181.3,776.2 L180.1,776.2" fill="none" stroke="#e76624" stroke-width="1.25" stroke-opacity="0.55" stroke-linejoin="round"/>
+<path d="M846.3,936.0 L826.6,876.9 L592.8,793.2 L181.3,776.2" fill="none" stroke="#efefef" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="619.8" cy="926.1" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="658.8" cy="882.4" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="666.6" cy="881.5" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="582.8" cy="917.0" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="588.0" cy="902.2" r="4.5" fill="#00a888" stroke="#191919" stroke-width="2"/>
+<circle cx="694.3" cy="952.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="650.2" cy="906.8" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="490.7" cy="862.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="415.4" cy="853.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="399.7" cy="831.1" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="410.9" cy="825.4" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="383.2" cy="811.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="378.2" cy="808.0" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="378.2" cy="807.9" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="262.9" cy="828.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="351.0" cy="819.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="264.7" cy="812.7" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="263.4" cy="811.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="181.3" cy="776.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="180.1" cy="776.2" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="124.9" cy="800.5" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="153.1" cy="820.6" r="4.5" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="765.6" cy="958.6" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="801.0" cy="946.5" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="846.3" cy="936.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="771.0" cy="918.8" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="775.4" cy="906.0" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="826.6" cy="876.9" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="576.8" cy="823.2" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="577.2" cy="807.4" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="592.8" cy="793.2" r="6" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="774.6" y="972.6" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">misa77 1</text>
+<text x="799.0" y="935.5" font-size="12.5" text-anchor="middle" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">2</text>
+<text x="855.3" y="940.0" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">3 (default)</text>
+<text x="762.0" y="922.8" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">4</text>
+<text x="766.4" y="910.0" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">5</text>
+<text x="835.6" y="880.9" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">6</text>
+<text x="566.8" y="831.2" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">11</text>
+<text x="567.2" y="811.4" font-size="12.5" text-anchor="end" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">12</text>
+<text x="602.8" y="795.2" font-size="12.5" text-anchor="start" font-weight="600" fill="#efefef" paint-order="stroke" stroke="#191919" stroke-width="3">misa77 13</text>
+<text x="619.8" y="916.1" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lz4</text>
+<text x="675.6" y="885.5" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lz4hc -9, -12</text>
+<text x="574.8" y="924.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lzav -1</text>
+<text x="580.0" y="904.2" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">lzav -2</text>
+<text x="686.3" y="956.4" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -3</text>
+<text x="658.2" y="910.8" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -5</text>
+<text x="490.7" y="852.4" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zxc -7</text>
+<text x="423.4" y="857.5" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zstd -1</text>
+<text x="386.2" y="811.9" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zstd -22</text>
+<text x="254.9" y="832.5" font-size="11.5" text-anchor="end" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">zlib -9</text>
+<text x="351.0" y="838.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">libdeflate -12</text>
+<text x="263.4" y="801.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">brotli -5, -8</text>
+<text x="180.1" y="795.2" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">xz -6, -9</text>
+<text x="120.9" y="790.5" font-size="11.5" text-anchor="start" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">bzip3 -5</text>
+<text x="153.1" y="839.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#9c9c9c" paint-order="stroke" stroke="#191919" stroke-width="3">bzip2 -9</text>
+<text x="498" y="1028" font-size="12" text-anchor="middle" fill="#9c9c9c">Decompression speed, MB/s (power scale) → faster</text>
+<text transform="translate(18 551) rotate(-90)" font-size="12" text-anchor="middle" fill="#9c9c9c">Compressed size, % of original (lower is better) ↑</text>
+</svg>

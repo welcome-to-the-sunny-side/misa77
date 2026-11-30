@@ -38,11 +38,8 @@ namespace misa77
             constexpr uint64_t iters = 25;
         } // namespace
 
-        param suggest_homogeneous(const uint8_t* __restrict src,
-                                  uint64_t src_size,
-                                  uint8_t* __restrict dst,
-                                  uint64_t dst_cap,
-                                  uint8_t option)
+        param suggest_homogeneous(
+            const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap, uint8_t option)
         {
             auto fn = &compress_tuned_portable;
 #if defined(__x86_64__)
@@ -62,11 +59,10 @@ namespace misa77
                     auto start = std::chrono::steady_clock::now();
                     decompress(dst, csz, decode_buf.data(), decode_buf.size());
                     auto end = std::chrono::steady_clock::now();
-                    here_time = std::min(
-                        here_time,
-                        static_cast<uint64_t>(
-                            std::chrono::duration_cast<std::chrono::nanoseconds>(end - start)
-                                .count()));
+                    here_time =
+                        std::min(here_time,
+                                 static_cast<uint64_t>(
+                                     std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count()));
                 }
                 return here_time;
             };
@@ -75,8 +71,8 @@ namespace misa77
             uint64_t base_csz = fn(src, src_size, dst, dst_cap, params::p_default);
 
             // Largest acceptable compressed size on the sample (pray that it generalizes).
-            uint64_t limit = (option == 1) ? base_csz + base_csz / 20
-                                           : base_csz + std::max(base_csz / 5, src_size / 10);
+            uint64_t limit =
+                (option == 1) ? base_csz + base_csz / 20 : base_csz + std::max(base_csz / 5, src_size / 10);
 
             param suggestion = params::p_default;
             uint64_t best_time = decode_time(base_csz);
@@ -94,18 +90,13 @@ namespace misa77
             return suggestion;
         }
 
-        uint64_t adaptive_compress(const uint8_t* __restrict src,
-                                   uint64_t src_size,
-                                   uint8_t* __restrict dst,
-                                   uint64_t dst_cap,
-                                   uint8_t option)
+        uint64_t adaptive_compress(
+            const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap, uint8_t option)
         {
-            constexpr uint64_t sample_size = 1
-                                             << 20; // 1 MB for now, I think 512 KB will suffice too
+            constexpr uint64_t sample_size = 1 << 20; // 1 MB for now, I think 512 KB will suffice too
 
             // We just use the prefix for now, look into making this more sophisticated later
-            param opt =
-                suggest_homogeneous(src, std::min(src_size, sample_size), dst, dst_cap, option);
+            param opt = suggest_homogeneous(src, std::min(src_size, sample_size), dst, dst_cap, option);
 
 #if defined(__x86_64__)
             if (__builtin_cpu_supports("avx2"))
@@ -116,10 +107,8 @@ namespace misa77
 #endif
         }
 
-        uint64_t yolo_compress(const uint8_t* __restrict src,
-                               uint64_t src_size,
-                               uint8_t* __restrict dst,
-                               uint64_t dst_cap)
+        uint64_t
+        yolo_compress(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap)
         {
             return compress_tuned(src, src_size, dst, dst_cap, params::loose_champion);
         }

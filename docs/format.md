@@ -13,9 +13,9 @@ The format is as follows:
 
 | ID | constant | format | levels | valid `flags` |
 |---|---|---|---|---|
-| 0 | `format_light` | [Light](#light) | -1 to 3 | `0x00` |
-| 1 | `format_heavy` | [Heavy](#heavy) | 4 | `0x01`, `0x05` |
-| 2 | `format_entropy` | [Entropy](#entropy) | 5 | `0x02` |
+| 0 | `format_light` | [Light](#light) | 1 to 5 | `0x00` |
+| 1 | `format_heavy` | [Heavy](#heavy) | 6 | `0x01`, `0x05` |
+| 2 | `format_entropy` | [Entropy](#entropy) | 11 to 13 | `0x02` |
 
 ID 3 is unused, and a stream with it is invalid.
 

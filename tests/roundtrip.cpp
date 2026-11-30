@@ -31,17 +31,17 @@ namespace fmt
     constexpr size_t vector_width = 32;   // cyccpy's unconditional store width
     constexpr uint8_t format_mask = 0x03; // flags byte (offset 7): low 2 bits = format, 0 = light
 
-    // false while the new level 4 is being ported: heavy lanes are skipped
+    // false while the heavy level is being ported: heavy lanes are skipped
     constexpr bool heavy_ported = true;
-    // false while level 5 is being ported: entropy lanes are skipped
+    // false while the entropy levels are being ported: entropy lanes are skipped
     constexpr bool entropy_ported = true;
 
     // highest level whose compressor exists
-    constexpr int8_t top_level = entropy_ported ? misa77::config::max_level
-                                 : heavy_ported ? int8_t(misa77::config::entropy_lb - 1)
-                                                : int8_t(misa77::config::heavy_lb - 1);
+    constexpr int8_t top_level = entropy_ported ? misa77::config::max_elz_level
+                                 : heavy_ported ? misa77::config::max_lz_level
+                                                : int8_t(misa77::config::max_lz_level - 1);
 
-    // heavy (level 4) stream layout, restated here so the test does not inherit a format.h slip
+    // heavy (level 6) stream layout, restated here so the test does not inherit a format.h slip
     constexpr uint8_t heavy_flags_a = 0x01;
     constexpr uint8_t heavy_flags_s = 0x05;
     constexpr uint64_t heavy_min_dis = 33;
@@ -75,11 +75,8 @@ namespace
     // The decompress destination is sized EXACTLY (decompressed_buffer_bound),
     // so the trailing canary catches any overshoot past the real output end.
     template <class CompressFn>
-    bool run_one_with(const std::vector<uint8_t>& input,
-                      const char* name,
-                      Stats& stats,
-                      misa77::config cfg,
-                      CompressFn&& do_compress)
+    bool run_one_with(
+        const std::vector<uint8_t>& input, const char* name, Stats& stats, misa77::config cfg, CompressFn&& do_compress)
     {
         ++stats.total;
 
@@ -116,11 +113,9 @@ namespace
 
         // --- Format routing ---------------------------------------------------
         // The format id in the flags byte must be the one the level emits:
-        // 0 light below heavy_lb, 1 heavy up to entropy_lb, 2 entropy from there.
+        // 0 light for levels 1 to 5, 1 heavy for level 6, 2 entropy for levels 11 to 13.
         const int stream_format = compressed[7] & fmt::format_mask;
-        const int level_format = cfg.level >= misa77::config::entropy_lb ? 2
-                                 : cfg.level >= misa77::config::heavy_lb ? 1
-                                                                         : 0;
+        const int level_format = cfg.level >= 11 ? 2 : cfg.level == 6 ? 1 : 0;
         if (stream_format != level_format)
         {
             std::fprintf(stderr,
@@ -146,8 +141,7 @@ namespace
         }
         if (!canary_intact(out, dcap))
         {
-            std::fprintf(
-                stderr, "[%s] FAIL: decode wrote past the exact-size dst (overshoot bug)\n", name);
+            std::fprintf(stderr, "[%s] FAIL: decode wrote past the exact-size dst (overshoot bug)\n", name);
             return false;
         }
         if (input.size() > 0 && std::memcmp(out.data(), input.data(), input.size()) != 0)
@@ -174,8 +168,7 @@ namespace
             }
             if (!canary_intact(outs, dcap))
             {
-                std::fprintf(
-                    stderr, "[%s] FAIL: safe decode wrote past the exact-size dst\n", name);
+                std::fprintf(stderr, "[%s] FAIL: safe decode wrote past the exact-size dst\n", name);
                 return false;
             }
             if (input.size() > 0 && std::memcmp(outs.data(), input.data(), input.size()) != 0)
@@ -185,8 +178,7 @@ namespace
             }
         }
 
-        const double ratio =
-            input.size() > 0 ? static_cast<double>(csz) / static_cast<double>(input.size()) : 0.0;
+        const double ratio = input.size() > 0 ? static_cast<double>(csz) / static_cast<double>(input.size()) : 0.0;
         std::printf("[%s] OK  %zu -> %llu bytes  (ratio %.3f)\n",
                     name,
                     input.size(),
@@ -202,8 +194,10 @@ namespace
     {
         bool ok = true;
         const int8_t top_level = fmt::top_level;
-        for (int8_t level = misa77::config::min_level; level <= top_level; ++level)
+        for (int8_t level = misa77::config::min_lz_level; level <= top_level; ++level)
         {
+            if (not misa77::config::valid_level(level))
+                continue;
             char lname[96];
             std::snprintf(lname, sizeof(lname), "%s@L%d", name, int(level));
             ok = run_one_with(input,
@@ -219,10 +213,7 @@ namespace
 
     // Experimental tuned codec: compress with compress_tuned(param), decompress
     // with the standard decoder (same on-disk format).
-    bool run_one_tuned(const std::vector<uint8_t>& input,
-                       const char* name,
-                       Stats& stats,
-                       misa77::experimental::param p)
+    bool run_one_tuned(const std::vector<uint8_t>& input, const char* name, Stats& stats, misa77::experimental::param p)
     {
         // Tuned/experimental codecs emit the light format; any light-level config bounds them.
         return run_one_with(input,
@@ -328,7 +319,7 @@ namespace
     }
 
     // Assembles a valid heavy stream token by token, together with the output it must decode to.
-    // Covers codes and shapes the level-4 compressor may never emit.
+    // Covers codes and shapes the level-6 compressor may never emit.
     struct heavy_builder
     {
         const misa77::heavy::entry* cb;
@@ -418,8 +409,7 @@ namespace
         const size_t n = b.out.size();
         std::vector<uint8_t> d(n + kMargin, kCanary);
         const uint64_t r = misa77::decompress(s.data(), s.size(), d.data(), n);
-        if (r != n or not std::equal(b.out.begin(), b.out.end(), d.begin()) or
-            not canary_intact(d, n))
+        if (r != n or not std::equal(b.out.begin(), b.out.end(), d.begin()) or not canary_intact(d, n))
         {
             std::fprintf(stderr,
                          "[heavy-handbuilt/%s] FAIL: returned %llu for n = %zu\n",
@@ -435,8 +425,7 @@ namespace
         ++stats.total;
         std::fill(d.begin(), d.end(), kCanary);
         const uint64_t rs = misa77::decompress(s.data(), s.size(), d.data(), n);
-        if (rs != n or not std::equal(b.out.begin(), b.out.end(), d.begin()) or
-            not canary_intact(d, n))
+        if (rs != n or not std::equal(b.out.begin(), b.out.end(), d.begin()) or not canary_intact(d, n))
         {
             std::fprintf(stderr,
                          "[heavy-handbuilt-safe/%s] FAIL: returned %llu for n = %zu\n",
@@ -466,8 +455,7 @@ namespace
             for (int i = 0; i < flips; ++i)
             {
                 // bias towards the headers and the command stream
-                const size_t pos =
-                    (rnd() % 2) ? rnd() % std::min<size_t>(m.size(), 64) : rnd() % m.size();
+                const size_t pos = (rnd() % 2) ? rnd() % std::min<size_t>(m.size(), 64) : rnd() % m.size();
                 m[pos] = uint8_t(rnd());
             }
             std::fill(d.begin(), d.end(), kCanary);
@@ -492,8 +480,7 @@ namespace
         using misa77::heavy::kind;
         for (const bool small_table : {false, true})
         {
-            const misa77::heavy::entry* cb =
-                small_table ? misa77::heavy::codebook_s : misa77::heavy::codebook_a;
+            const misa77::heavy::entry* cb = small_table ? misa77::heavy::codebook_s : misa77::heavy::codebook_a;
             const uint8_t flags = small_table ? fmt::heavy_flags_s : fmt::heavy_flags_a;
             const char* tag = small_table ? "S" : "A";
             char name[64];
@@ -510,9 +497,8 @@ namespace
                 heavy_builder b(cb, flags);
                 bool ok = b.tok(kind::L, 64, 0) and b.tok(kind::N, 0, 10, 40) and
                           b.tok(kind::S, 0, 5, fmt::heavy_min_dis) and b.tok(kind::R, 0, 16) and
-                          b.tok(kind::L, 4, 0) and b.tok(kind::N, 1, 5, 60) and
-                          b.tok(kind::R, 0, 64) and b.tok(kind::L, 32768, 0) and
-                          b.tok(kind::N, 0, 32, 30000) and b.tok(kind::S, 0, 4, 288);
+                          b.tok(kind::L, 4, 0) and b.tok(kind::N, 1, 5, 60) and b.tok(kind::R, 0, 64) and
+                          b.tok(kind::L, 32768, 0) and b.tok(kind::N, 0, 32, 30000) and b.tok(kind::S, 0, 4, 288);
                 if (not small_table)
                     ok = ok and b.tok(kind::F, 0, 6, 32000);
                 ok = ok and b.tok(kind::R, 0, 65536);
@@ -543,8 +529,7 @@ namespace
     struct isa_entry
     {
         const char* name;
-        uint64_t (*compress)(
-            const uint8_t* __restrict, uint64_t, uint8_t* __restrict, uint64_t, misa77::config);
+        uint64_t (*compress)(const uint8_t* __restrict, uint64_t, uint8_t* __restrict, uint64_t, misa77::config);
         uint64_t (*decompress)(const uint8_t* __restrict, uint64_t, uint8_t* __restrict, uint64_t);
     };
 
@@ -556,8 +541,8 @@ namespace
         // (LZCNT by cpuid: old compilers reject the builtin's "lzcnt")
         unsigned a, b, c, d;
         const bool lzcnt = __get_cpuid(0x80000001, &a, &b, &c, &d) and (c & (1u << 5));
-        if (__builtin_cpu_supports("avx2") and __builtin_cpu_supports("bmi") and
-            __builtin_cpu_supports("bmi2") and lzcnt)
+        if (__builtin_cpu_supports("avx2") and __builtin_cpu_supports("bmi") and __builtin_cpu_supports("bmi2") and
+            lzcnt)
             v.push_back({"avx2", misa77::compress_avx2, misa77::decompress_avx2});
         v.push_back({"sse2", misa77::compress_sse2, misa77::decompress_sse2});
 #elif defined(__aarch64__)
@@ -581,8 +566,10 @@ namespace
         const std::vector<isa_entry> isas = runnable_isas();
         const int8_t top = fmt::top_level;
 
-        for (int lvl = misa77::config::min_level; lvl <= top; ++lvl)
+        for (int lvl = misa77::config::min_lz_level; lvl <= top; ++lvl)
         {
+            if (not misa77::config::valid_level(lvl))
+                continue;
             ++stats.total;
             bool ok = true;
             const misa77::config cfg{static_cast<int8_t>(lvl)};
@@ -595,14 +582,13 @@ namespace
                 const uint64_t n = e.compress(input.data(), input.size(), c.data(), bound, cfg);
                 if (n == 0 or n > bound or not canary_intact(c, bound))
                 {
-                    std::fprintf(
-                        stderr,
-                        "[cross-isa %s L%d] FAIL: %s compress returned %llu (bound %llu)\n",
-                        name,
-                        lvl,
-                        e.name,
-                        static_cast<unsigned long long>(n),
-                        static_cast<unsigned long long>(bound));
+                    std::fprintf(stderr,
+                                 "[cross-isa %s L%d] FAIL: %s compress returned %llu (bound %llu)\n",
+                                 name,
+                                 lvl,
+                                 e.name,
+                                 static_cast<unsigned long long>(n),
+                                 static_cast<unsigned long long>(bound));
                     ok = false;
                 }
                 c.resize(n <= bound ? n : 0);
@@ -627,8 +613,7 @@ namespace
                     for (const bool safe : {true}) // 0.8.0: safe is the only mode
                     {
                         std::vector<uint8_t> d(input.size() + kMargin, kCanary);
-                        const uint64_t r = e.decompress(
-                            streams[i].data(), streams[i].size(), d.data(), input.size());
+                        const uint64_t r = e.decompress(streams[i].data(), streams[i].size(), d.data(), input.size());
                         if (r != input.size() or not canary_intact(d, input.size()) or
                             not std::equal(input.begin(), input.end(), d.begin()))
                         {
@@ -711,8 +696,7 @@ namespace
                     break;
             }
             // no such command, or a match from before the output
-            if (c == misa77::entropy::codebook_size or
-                (len > 0 and (k == kind::N ? dis : rep) > out.size() + lit))
+            if (c == misa77::entropy::codebook_size or (len > 0 and (k == kind::N ? dis : rep) > out.size() + lit))
                 return false;
             st[0].push_back(uint8_t(c));
             for (uint32_t i = 0; i < lit; ++i)
@@ -783,8 +767,7 @@ namespace
             if (mode & delta)
                 for (size_t c0 = start / cell, c = c0; c * cell < be; ++c)
                     if (const size_t s = strides[c - c0]; s > 0)
-                        for (size_t i = std::max(start, c * cell); i < std::min(be, (c + 1) * cell);
-                             ++i)
+                        for (size_t i = std::max(start, c * cell); i < std::min(be, (c + 1) * cell); ++i)
                             out[i] = uint8_t(out[i] + out[i - s]);
 
             const auto pack = [](const std::vector<uint8_t>& flags)
@@ -860,8 +843,7 @@ namespace
         {
             std::fill(d.begin(), d.end(), kCanary);
             const uint64_t r = a.decompress(s.data(), s.size(), d.data(), n);
-            if (r != n or not std::equal(b.out.begin(), b.out.end(), d.begin()) or
-                not canary_intact(d, n))
+            if (r != n or not std::equal(b.out.begin(), b.out.end(), d.begin()) or not canary_intact(d, n))
             {
                 std::fprintf(stderr,
                              "[entropy-handbuilt/%s] FAIL (%s): returned %llu for n = %zu\n",
@@ -879,10 +861,7 @@ namespace
                 a.decompress(u.data(), u.size(), d.data(), n) != 0 or
                 a.decompress(s.data(), s.size(), d.data(), n - 1) != 0)
             {
-                std::fprintf(stderr,
-                             "[entropy-handbuilt/%s] FAIL (%s): wrong size accepted\n",
-                             name,
-                             a.name);
+                std::fprintf(stderr, "[entropy-handbuilt/%s] FAIL (%s): wrong size accepted\n", name, a.name);
                 return;
             }
         }
@@ -909,8 +888,7 @@ namespace
             for (int i = 0; i < flips; ++i)
             {
                 // bias towards the headers and the first streams
-                const size_t pos =
-                    (rnd() % 2) ? rnd() % std::min<size_t>(m.size(), 96) : rnd() % m.size();
+                const size_t pos = (rnd() % 2) ? rnd() % std::min<size_t>(m.size(), 96) : rnd() % m.size();
                 m[pos] = (rnd() % 2) ? uint8_t(rnd()) : uint8_t(m[pos] ^ (1u << (rnd() % 8)));
             }
             std::fill(d.begin(), d.end(), kCanary);
@@ -964,15 +942,13 @@ namespace
                 b.begin(mode, coded, strides);
                 // a repeat before any new distance, a match at the minimum distance from the
                 // block's first bytes, then 1- and 2-byte offsets in mixed order
-                bool ok = b.tok(kind::R, 0, 5) and b.tok(kind::N, 0, 3, 32) and
-                          b.tok(kind::R, 4, 32) and b.tok(kind::R, 15, 0) and
-                          b.tok(kind::N, 15, 3, 47) and b.tok(kind::R, 0, 32) and
+                bool ok = b.tok(kind::R, 0, 5) and b.tok(kind::N, 0, 3, 32) and b.tok(kind::R, 4, 32) and
+                          b.tok(kind::R, 15, 0) and b.tok(kind::N, 15, 3, 47) and b.tok(kind::R, 0, 32) and
                           b.tok(kind::R, 0, 1);
                 for (int i = 0; i < 40; ++i)
                     ok = ok and b.tok(kind::R, 15, 0);
-                ok = ok and b.tok(kind::N, 4, 32, 287) and b.tok(kind::N, 0, 4, 288) and
-                     b.tok(kind::N, 1, 3, 40) and b.tok(kind::N, 0, 32, 700) and
-                     b.tok(kind::R, 1, 1);
+                ok = ok and b.tok(kind::N, 4, 32, 287) and b.tok(kind::N, 0, 4, 288) and b.tok(kind::N, 1, 3, 40) and
+                     b.tok(kind::N, 0, 32, 700) and b.tok(kind::R, 1, 1);
                 for (int i = 0; i < 300 and ok; ++i)
                 {
                     const size_t at = b.out.size();
@@ -1020,31 +996,50 @@ namespace
     // --- Entropy format: compress() refuses a destination below compress_bound ---
     void run_entropy_bound(Stats& stats)
     {
-        const misa77::config cfg(misa77::config::entropy_lb);
-        for (const size_t n : {size_t(0), size_t(100), size_t(129), size_t(5000), size_t(300000)})
-        {
-            ++stats.total;
-            const std::vector<uint8_t> in = random_vec(n, 77);
-            const uint64_t bound = misa77::compress_bound(n, cfg);
-            std::vector<uint8_t> out(bound);
-            const uint64_t refused = misa77::compress(in.data(), n, out.data(), bound - 1, cfg);
-            const uint64_t written = misa77::compress(in.data(), n, out.data(), bound, cfg);
-            if (refused != 0 or written == 0 or written > bound)
+        for (int lvl = misa77::config::min_elz_level; lvl <= misa77::config::max_elz_level; ++lvl)
+            for (const size_t n : {size_t(0), size_t(100), size_t(129), size_t(5000), size_t(300000)})
             {
-                std::fprintf(stderr,
-                             "[entropy-bound] FAIL: n = %zu, bound %llu, cap bound - 1 returned "
-                             "%llu, cap bound returned %llu\n",
-                             n,
-                             static_cast<unsigned long long>(bound),
-                             static_cast<unsigned long long>(refused),
-                             static_cast<unsigned long long>(written));
-                continue;
+                const misa77::config cfg{static_cast<int8_t>(lvl)};
+                ++stats.total;
+                const std::vector<uint8_t> in = random_vec(n, 77);
+                const uint64_t bound = misa77::compress_bound(n, cfg);
+                std::vector<uint8_t> out(bound);
+                const uint64_t refused = misa77::compress(in.data(), n, out.data(), bound - 1, cfg);
+                const uint64_t written = misa77::compress(in.data(), n, out.data(), bound, cfg);
+                if (refused != 0 or written == 0 or written > bound)
+                {
+                    std::fprintf(stderr,
+                                 "[entropy-bound] FAIL: level %d, n = %zu, bound %llu, cap bound - 1 "
+                                 "returned %llu, cap bound returned %llu\n",
+                                 lvl,
+                                 n,
+                                 static_cast<unsigned long long>(bound),
+                                 static_cast<unsigned long long>(refused),
+                                 static_cast<unsigned long long>(written));
+                    continue;
+                }
+                ++stats.passed;
             }
-            ++stats.passed;
-        }
         std::printf("[entropy-bound] done\n");
     }
 } // namespace
+
+// --- A level outside the two valid ranges: compress_bound() and compress() return 0 ---
+static void run_invalid_levels(Stats& stats)
+{
+    const std::vector<uint8_t> input(1000, 0x5A);
+    std::vector<uint8_t> dst(4096);
+    for (const int lvl : {-128, -1, 0, 7, 10, 14, 127})
+    {
+        ++stats.total;
+        const misa77::config cfg{static_cast<int8_t>(lvl)};
+        if (misa77::compress_bound(input.size(), cfg) != 0 or
+            misa77::compress(input.data(), input.size(), dst.data(), dst.size(), cfg) != 0)
+            std::fprintf(stderr, "[invalid-level %d] FAIL: accepted\n", lvl);
+        else
+            ++stats.passed;
+    }
+}
 
 int main(int argc, char** argv)
 {
@@ -1053,6 +1048,7 @@ int main(int argc, char** argv)
     run_heavy_handbuilt(stats);
     run_entropy_handbuilt(stats);
     run_entropy_bound(stats);
+    run_invalid_levels(stats);
 
     // --- Edge cases / small-mode boundary (<= small_lim is stored raw) ------
     run_one({}, "empty", stats);
@@ -1078,13 +1074,12 @@ int main(int argc, char** argv)
     // Forces a single match at each distance, walking from below the lag floor,
     // across the whole window, and straight through the 64 KB field boundary
     // (65532..65568) where the uint16_t dis truncates if the encoder over-accepts.
-    for (size_t dist : {size_t(16),        size_t(31),        size_t(32),        size_t(33),
-                        size_t(100),       size_t(255),       size_t(256),       size_t(1000),
-                        size_t(32768),     size_t(60000),     size_t(65000),     size_t(65500),
-                        size_t(65530),     size_t(65532),     size_t(65533),     size_t(65534),
-                        fmt::dis_lim - 1,  fmt::dis_lim,      fmt::dis_lim + 1,  fmt::dis_lim + 4,
-                        fmt::dis_lim + 16, fmt::dis_lim + 31, fmt::dis_lim + 32, fmt::dis_lim + 64,
-                        size_t(70000),     size_t(131072)})
+    for (size_t dist : {size_t(16),        size_t(31),        size_t(32),        size_t(33),        size_t(100),
+                        size_t(255),       size_t(256),       size_t(1000),      size_t(32768),     size_t(60000),
+                        size_t(65000),     size_t(65500),     size_t(65530),     size_t(65532),     size_t(65533),
+                        size_t(65534),     fmt::dis_lim - 1,  fmt::dis_lim,      fmt::dis_lim + 1,  fmt::dis_lim + 4,
+                        fmt::dis_lim + 16, fmt::dis_lim + 31, fmt::dis_lim + 32, fmt::dis_lim + 64, size_t(70000),
+                        size_t(131072)})
     {
         char buf[64];
         std::snprintf(buf, sizeof(buf), "dist=%zu", dist);
@@ -1128,13 +1123,8 @@ int main(int argc, char** argv)
     // Sizes are kept modest because the DP encoder is much slower than compress().
     {
         using misa77::experimental::param;
-        auto mk = [](uint32_t size,
-                     uint32_t block,
-                     uint32_t s47,
-                     uint32_t s815,
-                     uint32_t l7,
-                     uint32_t l17,
-                     uint32_t l33)
+        auto mk =
+            [](uint32_t size, uint32_t block, uint32_t s47, uint32_t s815, uint32_t l7, uint32_t l17, uint32_t l33)
         {
             param p;
             p.size = size, p.block = block, p.short4_7 = s47, p.short8_15 = s815;
@@ -1238,8 +1228,7 @@ int main(int argc, char** argv)
                 cs[7] = uint8_t(flags);
                 for (const bool safe : {true}) // 0.8.0: safe is the only mode
                 {
-                    const bool heavy_flags =
-                        flags == fmt::heavy_flags_a or flags == fmt::heavy_flags_s;
+                    const bool heavy_flags = flags == fmt::heavy_flags_a or flags == fmt::heavy_flags_s;
                     if (heavy_flags and not safe)
                         continue;
                     const uint64_t r = misa77::decompress(cs.data(), csz, d.data(), raw.size());
@@ -1337,7 +1326,7 @@ int main(int argc, char** argv)
     }
 
     // --- Every ISA entry point this machine can run --------------------------
-    // Sizes straddle small mode, the level-4 table switch, a level-4 block and
+    // Sizes straddle small mode, the level-6 table switch, a level-6 block and
     // its sort segment.
     run_cross_isa_one({}, "empty", stats);
     run_cross_isa_one({0x42}, "1-byte", stats);

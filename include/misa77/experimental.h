@@ -56,9 +56,7 @@ namespace misa77
         // PRECONDITION: `src_size <= max_src_size`
         // YOLO
         // (will improve decomp throughput a lot on most data distributions, and cost some ratio)
-        uint64_t yolo_compress(const uint8_t* __restrict src,
-                               uint64_t src_size,
-                               uint8_t* __restrict dst,
-                               uint64_t dst_cap);
+        uint64_t
+        yolo_compress(const uint8_t* __restrict src, uint64_t src_size, uint8_t* __restrict dst, uint64_t dst_cap);
     } // namespace experimental
 } // namespace misa77
