@@ -172,6 +172,22 @@ namespace misa77
             }
         }
 
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `((v - row[j]) & keep) == 0`.
+        // Only used in light_loose_cimpl as of 0.9.0.
+        [[gnu::always_inline]]
+        static inline uint32_t submask8(const uint32_t* row, uint32_t v, uint32_t keep)
+        {
+            const __m128i vv = _mm_set1_epi32(int(v)), kk = _mm_set1_epi32(int(keep)), zero = _mm_setzero_si128();
+            const __m128i lo = _mm_loadu_si128(reinterpret_cast<const __m128i*>(row));
+            const __m128i hi = _mm_loadu_si128(reinterpret_cast<const __m128i*>(row + 4));
+            const __m128i elo = _mm_cmpeq_epi32(_mm_and_si128(_mm_sub_epi32(vv, lo), kk), zero);
+            const __m128i ehi = _mm_cmpeq_epi32(_mm_and_si128(_mm_sub_epi32(vv, hi), kk), zero);
+            // one bit per u32 lane
+            return static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(elo))) |
+                   (static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(ehi))) << 4);
+        }
+
         // SSE2 kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;

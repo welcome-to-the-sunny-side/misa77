@@ -135,6 +135,18 @@ namespace misa77
             }
         }
 
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `((v - row[j]) & keep) == 0`.
+        // Only used in light_loose_cimpl as of 0.9.0.
+        [[gnu::always_inline]]
+        static inline uint32_t submask8(const uint32_t* row, uint32_t v, uint32_t keep)
+        {
+            uint32_t mask = 0;
+            for (uint32_t j = 0; j < 8; ++j)
+                mask |= uint32_t(((v - row[j]) & keep) == 0) << j;
+            return mask;
+        }
+
         // no portable kernels duh
         static constexpr bool has_light_kernel = false;
         static constexpr bool has_heavy_kernel = false;

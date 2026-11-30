@@ -169,6 +169,23 @@ namespace misa77
             }
         }
 
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `((v - row[j]) & keep) == 0`.
+        // Only used in light_loose_cimpl as of 0.9.0.
+        [[gnu::always_inline]]
+        static inline uint32_t submask8(const uint32_t* row, uint32_t v, uint32_t keep)
+        {
+            const uint32x4_t vv = vdupq_n_u32(v), kk = vdupq_n_u32(keep);
+            // vtst sets a lane iff (a & b) != 0
+            const uint32x4_t ne0 = vtstq_u32(vsubq_u32(vv, vld1q_u32(row)), kk);
+            const uint32x4_t ne1 = vtstq_u32(vsubq_u32(vv, vld1q_u32(row + 4)), kk);
+
+            static const uint32_t bit[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+            const uint32x4_t hit0 = vbicq_u32(vld1q_u32(bit), ne0);
+            const uint32x4_t hit1 = vbicq_u32(vld1q_u32(bit + 4), ne1);
+            return vaddvq_u32(vorrq_u32(hit0, hit1));
+        }
+
         // NEON kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;

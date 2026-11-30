@@ -1,20 +1,20 @@
-# misa77 (0.8.1)
+# misa77 (0.9.0)
 
 misa77 is an LZ-based compressor that targets the write-once, read-many niche. In particular, it aims to satisfy the following criteria:
 
-1. Extremely high decompression throughput (single-threaded, and in-memory).
-2. Good compression ratios relative to decode throughput. For reference, misa77 levels that correspond to LZ4 and zstd-class ratios decode roughly 2 times faster than their counterparts respectively.
-3. Constant memory use during compression, regardless of input size. No extra memory use during decompression (except at level 5, which needs 1.4 MB).
+1. Extremely high decompression throughput (single-threaded and in-memory).
+2. Good compression ratios relative to decode throughput. For reference, misa77 levels that correspond to LZ4 and zstd-class ratios decode roughly 2 times faster than their counterparts.
+3. Constant memory use during compression, regardless of input size.
 
 Slow compression is the obvious tradeoff that we make to achieve the above.
 
-misa77 has seven compression effort levels as of v0.8.0. For most shapes of data, encode time increases and ratio decreases with increasing level, but decompression throughput is *not* similarly monotonic. In general, level 1 offers the fastest decode throughput. More information about effort levels can be found [here](#levels).
-
-Decompression for all levels is always safe as of v0.8.0, i.e. the decompressor is guaranteed to exit gracefully (terminate, and not access out-of-bounds memory or engage in any other UB) in the case of corrupt/malicious input.
+Decompression is always safe as of v0.8.0, i.e. the decompressor is guaranteed to exit gracefully (terminate, and not access out-of-bounds memory or engage in any other UB) in the case of corrupt/malicious input.
 
 ## Benchmarks
 
-A terse summary of misa77's performance would be that relative to its competitors (LZ4 class codecs for levels -1 to 4, and zstd/brotli/xz for level 5), it encodes slower, gets similar ratios, but decodes *much* faster.
+[THE ENTIRE BENCHMARKS SECTION IS TO BE UPDATED WITH FRESH NUMBERS!]
+
+A terse summary of misa77's performance would be that relative to its competitors (LZ4 class codecs for levels -1 to 4, and zstd/brotli/xz for level 5), it encodes somewhat slower, gets similar ratios, but decodes *much* faster.
 
 Some results on specific corpora follow. For more detailed and cross-platform results, see [BENCHMARKS.md](misc/BENCHMARKS.md).
 
@@ -171,11 +171,20 @@ The takeaways are quite similar to those for silesia, except that level 5 gets b
 
 </details>
 
+
+
 ## Levels
 
-TLDR: I recommend using one of levels 1, 4, or 5 depending on your requirements.
+TLDR: I recommend using one of levels 3, 11, 12, or 13 depending on your requirements.
 
-Levels are ordered by compression effort. For most shapes of data, encode time increases and ratio decreases with increasing level, but decompression throughput is *not* similarly monotonic.
+misa77 is really two classes of compressors bundled into one library:
+
+1. Levels 1-6 involve simple LZ compression with no entropy coding or preprocessing. Competitors here would be LZ4, LZSSE, Lizard, etc.
+2. Levels 11-13 involve LZ compression along with possible use of entropy coding, delta coding, and some other tricks. Competitors here would be zstd, brotli, etc.
+
+Within a class, levels are ordered by compression effort. For most shapes of data, encode time increases and ratio decreases with increasing level (within a class), but decompression throughput is *not* similarly monotonic.
+
+[UPDATE THIS TABLE]
 
 | Level | Description                                             | Ratio | Encode vs L1 | Decode vs L1 | Encoder memory | Format |
 | ----- | ------------------------------------------------------- | ----- | ------------ | ------------ | -------------- | ------ |
@@ -186,6 +195,8 @@ Levels are ordered by compression effort. For most shapes of data, encode time i
 | 3     | best ratio in the light format                          | 37.76 | 0.20x        | 90%          | 29 MB          | light  |
 | **4**     | **best ratio without entropy coding**                       | 32.34 | 0.03x        | 92%          | 71 MB          | heavy  |
 | **5**     | **best ratio overall (entropy-coded)**                      | 24.79 | 0.016x       | 44%          | 164 MB         | entropy |
+
+[UPDATE]
 
 - `Ratio` is as measured on `silesia.tar` in the [Intel run](#silesia-corpus).
 - The `Encode`/`Decode vs L1` columns are throughput relative to level 1, from the same run.
@@ -220,7 +231,7 @@ This produces the `misa` CLI at `build/misa`. For a binary tuned to the machine 
 ctest --test-dir build
 ```
 
-ADD NOTE ABOUT THE LINK ORDER HERE!!!
+[ADD NOTE ABOUT THE LINK ORDER HERE!!!]
 
 ## Library Usage
 
@@ -246,7 +257,7 @@ Sample usage:
 #include <misa77/misa77.h>
 #include <vector>
 
-// compress (pick a level with misa77::config(N) with N in [-1, 5], default is 1), returns 0 on failure
+// compress (pick a level with misa77::config(N) where N is a valid level, default is 3), returns 0 on failure
 misa77::config cfg;
 std::vector<uint8_t> compressed(misa77::compress_bound(input_size, cfg));
 uint64_t csize = misa77::compress(input, input_size, compressed.data(), compressed.size(), cfg);
@@ -283,6 +294,8 @@ misa decompress enwik8.misa77 -f         # back to enwik8
 ```
 
 `misa bench FILE` compresses and decompresses a file in memory, and prints the sizes and throughput of each level (nothing is written to disk). `-l N` or `-l A:B` restricts it to one level or a range of levels, and `-t SECONDS` sets how long decompression is timed for at each level (default 3). Compression is timed over a single pass (as it's quite slow anyway), and decompression over the fastest of multiple passes.
+
+[UPDATE THIS SO NUMBERS LOOK SANE?]
 
 ```sh
 $ misa bench -l 4:5 silesia.tar

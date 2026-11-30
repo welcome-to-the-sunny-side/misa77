@@ -144,6 +144,20 @@ namespace misa77
             _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst), _mm256_blendv_epi8(d, s, sel));
         }
 
+        // `row` = 32 bytes, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `((v - row[j]) & keep) == 0`.
+        // Only used in light_loose_cimpl as of 0.9.0.
+        [[gnu::always_inline]]
+        static inline uint32_t submask8(const uint32_t* row, uint32_t v, uint32_t keep)
+        {
+            const __m256i slots = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(row));
+            const __m256i diff = _mm256_sub_epi32(_mm256_set1_epi32(int(v)), slots);
+            const __m256i eq =
+                _mm256_cmpeq_epi32(_mm256_and_si256(diff, _mm256_set1_epi32(int(keep))), _mm256_setzero_si256());
+            // one bit per u32 lane
+            return static_cast<uint32_t>(_mm256_movemask_ps(_mm256_castsi256_ps(eq)));
+        }
+
         // AVX2 kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;
