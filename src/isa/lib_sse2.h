@@ -117,6 +117,61 @@ namespace misa77
             _mm_storeu_si128(r, _mm_or_si128(_mm_slli_si128(lo, 4), _mm_cvtsi32_si128(int(v))));
         }
 
+        // `a`, `b` = 32 bytes each, with 8 u32 lanes. `a[j] + add` and `b[j]` must be below 2^31.
+        // Returns a mask with bit `j` set iff `a[j] + add < b[j]`.
+        [[gnu::always_inline]]
+        static inline uint32_t addltmask8(const uint32_t* a, uint32_t add, const uint32_t* b)
+        {
+            const __m128i* const pa = reinterpret_cast<const __m128i*>(a);
+            const __m128i* const pb = reinterpret_cast<const __m128i*>(b);
+            const __m128i bias = _mm_set1_epi32(int(add));
+            const __m128i lt0 =
+                _mm_cmpgt_epi32(_mm_loadu_si128(pb), _mm_add_epi32(_mm_loadu_si128(pa), bias));
+            const __m128i lt1 = _mm_cmpgt_epi32(_mm_loadu_si128(pb + 1),
+                                                _mm_add_epi32(_mm_loadu_si128(pa + 1), bias));
+            // one bit per u32 lane
+            const uint32_t mask0 = static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(lt0)));
+            const uint32_t mask1 = static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(lt1)));
+            return mask0 | (mask1 << 4);
+        }
+
+        // `a`, `b` = 32 bytes each, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `a[j] < b[j]`.
+        // CONDITION: every lane is below 2^31.
+        [[gnu::always_inline]]
+        static inline uint32_t ltmask8(const uint32_t* a, const uint32_t* b)
+        {
+            const __m128i a0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(a));
+            const __m128i a1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(a + 4));
+            const __m128i b0 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(b));
+            const __m128i b1 = _mm_loadu_si128(reinterpret_cast<const __m128i*>(b + 4));
+            // these compares are signed, hence the condition
+            const __m128i lt0 = _mm_cmplt_epi32(a0, b0), lt1 = _mm_cmplt_epi32(a1, b1);
+            // one bit per u32 lane
+            const uint32_t mask0 = static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(lt0)));
+            const uint32_t mask1 = static_cast<uint32_t>(_mm_movemask_ps(_mm_castsi128_ps(lt1)));
+            return mask0 | (mask1 << 4);
+        }
+
+        // `dst`, `src` = 32 bytes each, with 8 u32 lanes
+        // Does `dst[j] = src[j]` for every `j` that has bit `j` of `mask` set.
+        [[gnu::always_inline]]
+        static inline void blend8(uint32_t* dst, const uint32_t* src, uint32_t mask)
+        {
+            const __m128i m = _mm_set1_epi32(int(mask));
+            const __m128i bit[2] = {_mm_setr_epi32(1, 2, 4, 8), _mm_setr_epi32(16, 32, 64, 128)};
+            for (uint32_t half = 0; half < 2; ++half)
+            {
+                // lane `j` is all ones iff its bit of `mask` is set
+                const __m128i sel = _mm_cmpeq_epi32(_mm_and_si128(m, bit[half]), bit[half]);
+
+                __m128i* const p = reinterpret_cast<__m128i*>(dst + 4 * half);
+                const __m128i d = _mm_loadu_si128(p);
+                const __m128i s = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + 4 * half));
+                _mm_storeu_si128(p, _mm_or_si128(_mm_and_si128(sel, s), _mm_andnot_si128(sel, d)));
+            }
+        }
+
         // SSE2 kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;

@@ -120,6 +120,55 @@ namespace misa77
             vst1q_u32(row, vextq_u32(vdupq_n_u32(v), lo, 3));
         }
 
+        // `a`, `b` = 32 bytes each, with 8 u32 lanes. `a[j] + add` and `b[j]` must be below 2^31.
+        // Returns a mask with bit `j` set iff `a[j] + add < b[j]`.
+        [[gnu::always_inline]]
+        static inline uint32_t addltmask8(const uint32_t* a, uint32_t add, const uint32_t* b)
+        {
+            const uint32x4_t bias = vdupq_n_u32(add);
+            const uint32x4_t lt0 = vcltq_u32(vaddq_u32(vld1q_u32(a), bias), vld1q_u32(b));
+            const uint32x4_t lt1 = vcltq_u32(vaddq_u32(vld1q_u32(a + 4), bias), vld1q_u32(b + 4));
+
+            // NEON has no movemask, so we keep bit `j` in lane `j` and add the lanes up
+            static const uint32_t bit[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+            const uint32x4_t hit0 = vandq_u32(lt0, vld1q_u32(bit));
+            const uint32x4_t hit1 = vandq_u32(lt1, vld1q_u32(bit + 4));
+            return vaddvq_u32(vorrq_u32(hit0, hit1));
+        }
+
+        // `a`, `b` = 32 bytes each, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `a[j] < b[j]`.
+        // CONDITION: every lane is below 2^31.
+        [[gnu::always_inline]]
+        static inline uint32_t ltmask8(const uint32_t* a, const uint32_t* b)
+        {
+            const uint32x4_t lt0 = vcltq_u32(vld1q_u32(a), vld1q_u32(b));
+            const uint32x4_t lt1 = vcltq_u32(vld1q_u32(a + 4), vld1q_u32(b + 4));
+
+            // NEON has no movemask, so we keep bit `j` in lane `j` and add the lanes up
+            static const uint32_t bit[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+            const uint32x4_t hit0 = vandq_u32(lt0, vld1q_u32(bit));
+            const uint32x4_t hit1 = vandq_u32(lt1, vld1q_u32(bit + 4));
+            return vaddvq_u32(vorrq_u32(hit0, hit1));
+        }
+
+        // `dst`, `src` = 32 bytes each, with 8 u32 lanes
+        // Does `dst[j] = src[j]` for every `j` that has bit `j` of `mask` set.
+        [[gnu::always_inline]]
+        static inline void blend8(uint32_t* dst, const uint32_t* src, uint32_t mask)
+        {
+            static const uint32_t bit[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+            const uint32x4_t m = vdupq_n_u32(mask);
+            for (uint32_t half = 0; half < 2; ++half)
+            {
+                // lane `j` is all ones iff its bit of `mask` is set
+                const uint32x4_t sel = vtstq_u32(m, vld1q_u32(bit + 4 * half));
+
+                uint32_t* const p = dst + 4 * half;
+                vst1q_u32(p, vbslq_u32(sel, vld1q_u32(src + 4 * half), vld1q_u32(p)));
+            }
+        }
+
         // NEON kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;

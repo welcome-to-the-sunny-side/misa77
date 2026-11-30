@@ -15,7 +15,18 @@
 #include <cstring>
 #include <vector>
 
-// Block coding helper that persists across blocks.
+// Block coding helper for non-DELTA compression that persists across blocks.
+//  
+// Crude LZ-instruction-sequence-finding work (including match-finding) is done by clients.
+// This helper, given these crude LZ instructions for a block:
+// - Turns LZ instructions into codebook commands, modelling ratio and decode cost by using information from the decisions it made for the previous block
+// - Produces the LZ-coded streams from the chosen sequence of commands
+// - Chooses whether or not to use SUB
+// - Chooses whether or not to huffman code each stream, and does so 
+// - Merges the final coded streams to the final compressed form, and writes to the destination buffer
+// 
+// Additionally, it also gives clients access to modelled (ratio + decode) costs of literals, tokens, and offsets, which they use for their crude LZ parse
+//  
 // Both the fast and mid entropy coders use this.
 // No ISA dependence.
 

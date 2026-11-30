@@ -233,9 +233,9 @@ namespace
 
         uint8_t* buf = out.data();
         std::memcpy(buf, MAGIC, 4);
-        buf[4] = cfg.level >= misa77::config::entropy_lb ? VERSION_ENTROPY
-                 : cfg.level >= misa77::config::heavy_lb ? VERSION_HEAVY
-                                                         : VERSION_LIGHT;
+        buf[4] = cfg.level >= misa77::config::min_elz_level  ? VERSION_ENTROPY
+                 : cfg.level == misa77::config::max_lz_level ? VERSION_HEAVY
+                                                             : VERSION_LIGHT;
         buf[5] = 0;
 
         const auto t0 = clk::now();
@@ -316,7 +316,8 @@ namespace
 
         uint64_t cap = 0;
         for (int l = lo; l <= hi; ++l)
-            cap = std::max(cap, misa77::compress_bound(n, misa77::config(static_cast<int8_t>(l))));
+            if (misa77::config::valid_level(l))
+                cap = std::max(cap, misa77::compress_bound(n, misa77::config(static_cast<int8_t>(l))));
         const uint64_t dcap = misa77::decompressed_buffer_bound(n);
 
         // new[] without value-initialisation; the memsets below fault the pages in, so that
@@ -342,6 +343,9 @@ namespace
         const std::string name = fs::path(path).filename().string();
         for (int l = lo; l <= hi; ++l)
         {
+            // a range may span the gap between the two groups of levels
+            if (!misa77::config::valid_level(l))
+                continue;
             const misa77::config cfg(static_cast<int8_t>(l));
 
             auto t0 = clk::now();
@@ -399,10 +403,12 @@ namespace
         int lvl = 0;
         const auto res = std::from_chars(s.data(), s.data() + s.size(), lvl);
         if (res.ec != std::errc() || res.ptr != s.data() + s.size() ||
-            lvl < misa77::config::min_level || lvl > misa77::config::max_level)
+            !misa77::config::valid_level(lvl))
             die("invalid --level value '" + std::string(whole) + "' (want an integer in [" +
-                std::to_string(int(misa77::config::min_level)) + ", " +
-                std::to_string(int(misa77::config::max_level)) + "])");
+                std::to_string(int(misa77::config::min_lz_level)) + ", " +
+                std::to_string(int(misa77::config::max_lz_level)) + "] or [" +
+                std::to_string(int(misa77::config::min_elz_level)) + ", " +
+                std::to_string(int(misa77::config::max_elz_level)) + "])");
         return lvl;
     }
 
@@ -452,16 +458,20 @@ namespace
               "  -v, --verbose       report sizes, ratio and timing (to stderr)\n\n"
               "COMPRESS OPTIONS\n"
               "  -l, --level N       compression level, "
-           << int(misa77::config::min_level) << ".." << int(misa77::config::max_level)
-           << "                 [default " << int(misa77::config::default_level)
+           << int(misa77::config::min_lz_level) << ".." << int(misa77::config::max_lz_level) << " or "
+           << int(misa77::config::min_elz_level) << ".." << int(misa77::config::max_elz_level)
+           << "        [default " << int(misa77::config::default_level)
            << "]\n"
-              "                      -1 = fastest compression, 0 = fast compression,\n"
-              "                      1 = faster decompression, 2 = better ratio,\n"
-              "                      3 = best ratio (slow compression, good decode speed),\n"
-              "                      4 = large-window format: wins on big inputs\n"
-              "                          (slow compression, good decode speed)\n"
-              "                      5 = entropy-coded format: best ratio\n"
-              "                          (slowest compression, slower decode)\n\n"
+              "                      1..6 = fastest decompression\n"
+              "                      1 = fastest compression, 2 = fast compression,\n"
+              "                      3 = faster decompression, 4 = better ratio,\n"
+              "                      5 = best ratio (slow compression),\n"
+              "                      6 = large-window format: wins on big inputs\n"
+              "                          (slow compression)\n"
+              "                      11..13 = entropy-coded format: much better ratio,\n"
+              "                          slower decompression\n"
+              "                      11 = fast compression, 12 = better ratio,\n"
+              "                      13 = best ratio (slowest compression)\n\n"
               "BENCH OPTIONS\n"
               "  -l, --level N|A:B   one level, or the levels A to B         [default all]\n"
               "  -t, --time SECONDS  decompression time budget per level     [default 3]\n"
@@ -505,7 +515,7 @@ namespace
         bool have_input = false, have_output = false, force = false, verbose = false;
         misa77::config cfg;
         bool have_level = false, have_time = false;
-        int bench_lo = misa77::config::min_level, bench_hi = misa77::config::max_level;
+        int bench_lo = misa77::config::min_lz_level, bench_hi = misa77::config::max_elz_level;
         double bench_s = 3;
 
         for (int i = 2; i < argc; ++i)

@@ -16,11 +16,14 @@ namespace misa77
     // PRECONDITION: `src_size <= max_src_size`
     uint64_t compress_bound(uint64_t src_size, config cfg)
     {
-        if (cfg.level < cfg.heavy_lb)
-            return light::compressed_size_bound(src_size);
-        if (cfg.level < cfg.entropy_lb)
+        if (not config::valid_level(cfg.level))
+            return 0;
+        if (cfg.level >= config::min_elz_level)
+            return entropy::compressed_size_bound(src_size);
+        // the top pure LZ level is the only heavy one
+        if (cfg.level == config::max_lz_level)
             return heavy::compressed_size_bound(src_size);
-        return entropy::compressed_size_bound(src_size);
+        return light::compressed_size_bound(src_size);
     }
 
     // Returns number of bytes written to `dst`, and 0 on failure.
@@ -32,7 +35,7 @@ namespace misa77
                       uint64_t dst_cap,
                       config cfg)
     {
-        if (src_size > max_src_size)
+        if (src_size > max_src_size or not config::valid_level(cfg.level))
             return 0;
 
         // compressors use stdlib stuff that may throw an std::exception (std::vector etc)

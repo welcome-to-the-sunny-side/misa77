@@ -26,7 +26,7 @@ namespace misa77
     // formats.
     inline constexpr uint64_t vector_width = 32;
 
-    // light format, used by levels in [config::min_level, config::heavy_lb)
+    // light format, used by levels in [config::min_lz_level, config::max_lz_level)
     namespace light
     {
         // (`raw file size <= small_lim`) => small mode, we just write the raw bytes.
@@ -94,7 +94,7 @@ namespace misa77
         }
     } // namespace light
 
-    // heavy format, used by levels in [config::heavy_lb, config::entropy_lb)
+    // heavy format, used by level config::max_lz_level
     namespace heavy
     {
         // flags
@@ -345,7 +345,7 @@ namespace misa77
         }
     } // namespace heavy
 
-    // entropy format, used by levels in [config::entropy_lb, config::max_level]
+    // entropy format, used by levels in [config::min_elz_level, config::max_elz_level]
     namespace entropy
     {
         // Every other flags bit must be 0, so this is the ONLY valid flags byte here.

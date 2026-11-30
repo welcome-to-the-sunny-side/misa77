@@ -10,8 +10,9 @@ IndentCaseLabels: true
 # Braces - Allman (newline before every opening brace)
 BreakBeforeBraces: Allman
 
-# Line width
-ColumnLimit: 100
+# Line width (comments are left as written)
+ColumnLimit: 120
+ReflowComments: false
 
 # Pointers/references: `int* p`, `int& r` (type-side)
 PointerAlignment: Left

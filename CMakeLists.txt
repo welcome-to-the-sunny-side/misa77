@@ -54,9 +54,7 @@ add_library(misa77
     src/entropy/huffman_decoder.h
     src/entropy/huffman_encoder.h
     src/entropy/block_coder.h
-    src/entropy/bt_finder.h
     src/entropy/hash_tables.h
-    src/entropy/stride_estimator.h
     src/decompress_dispatch.h
     src/compressor_zoo/light_blitz_cimpl.h
     src/compressor_zoo/light_swift_cimpl.h
@@ -66,6 +64,7 @@ add_library(misa77
     src/compressor_zoo/heavy_optimal_cimpl.h
     src/compressor_zoo/entropy_optimal_cimpl.h
     src/compressor_zoo/entropy_fast_cimpl.h
+    src/compressor_zoo/entropy_mid_cimpl.h
     src/compress_dispatch.h
     src/compress.cpp
     src/decompress.cpp

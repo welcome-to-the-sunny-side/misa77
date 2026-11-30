@@ -103,6 +103,47 @@ namespace misa77
             _mm_storeu_si128(r, _mm_or_si128(_mm_slli_si128(lo, 4), _mm_cvtsi32_si128(int(v))));
         }
 
+        // `a`, `b` = 32 bytes each, with 8 u32 lanes. `a[j] + add` and `b[j]` must be below 2^31.
+        // Returns a mask with bit `j` set iff `a[j] + add < b[j]`.
+        [[gnu::always_inline]]
+        static inline uint32_t addltmask8(const uint32_t* a, uint32_t add, const uint32_t* b)
+        {
+            const __m256i sum = _mm256_add_epi32(
+                _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a)), _mm256_set1_epi32(int(add)));
+            const __m256i lt =
+                _mm256_cmpgt_epi32(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(b)), sum);
+            // one bit per u32 lane
+            return static_cast<uint32_t>(_mm256_movemask_ps(_mm256_castsi256_ps(lt)));
+        }
+
+        // `a`, `b` = 32 bytes each, with 8 u32 lanes
+        // Returns a mask with bit `j` set iff `a[j] < b[j]`.
+        // CONDITION: every lane is below 2^31.
+        [[gnu::always_inline]]
+        static inline uint32_t ltmask8(const uint32_t* a, const uint32_t* b)
+        {
+            const __m256i x = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a));
+            const __m256i y = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(b));
+            // this compare is signed, hence the condition
+            const __m256i lt = _mm256_cmpgt_epi32(y, x);
+            // one bit per u32 lane
+            return static_cast<uint32_t>(_mm256_movemask_ps(_mm256_castsi256_ps(lt)));
+        }
+
+        // `dst`, `src` = 32 bytes each, with 8 u32 lanes
+        // Does `dst[j] = src[j]` for every `j` that has bit `j` of `mask` set.
+        [[gnu::always_inline]]
+        static inline void blend8(uint32_t* dst, const uint32_t* src, uint32_t mask)
+        {
+            // lane `j` is all ones iff bit `j` of `mask` is set
+            const __m256i bit = _mm256_setr_epi32(1, 2, 4, 8, 16, 32, 64, 128);
+            const __m256i sel = _mm256_cmpeq_epi32(_mm256_and_si256(_mm256_set1_epi32(int(mask)), bit), bit);
+
+            const __m256i d = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(dst));
+            const __m256i s = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src));
+            _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst), _mm256_blendv_epi8(d, s, sel));
+        }
+
         // AVX2 kernels for light and heavy
 #if defined(MISA77_ASM_KERNELS)
         static constexpr bool has_light_kernel = true;

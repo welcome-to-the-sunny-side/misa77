@@ -37,9 +37,9 @@ namespace fmt
     constexpr bool entropy_ported = true;
 
     // highest level whose compressor exists
-    constexpr int8_t top_level = entropy_ported ? misa77::config::max_level
-                                 : heavy_ported ? int8_t(misa77::config::entropy_lb - 1)
-                                                : int8_t(misa77::config::heavy_lb - 1);
+    constexpr int8_t top_level = entropy_ported ? misa77::config::max_elz_level
+                                 : heavy_ported ? misa77::config::max_lz_level
+                                                : int8_t(misa77::config::max_lz_level - 1);
 
     // heavy (level 4) stream layout, restated here so the test does not inherit a format.h slip
     constexpr uint8_t heavy_flags_a = 0x01;
@@ -116,11 +116,9 @@ namespace
 
         // --- Format routing ---------------------------------------------------
         // The format id in the flags byte must be the one the level emits:
-        // 0 light below heavy_lb, 1 heavy up to entropy_lb, 2 entropy from there.
+        // 0 light for levels 1 to 5, 1 heavy for level 6, 2 entropy for levels 11 to 13.
         const int stream_format = compressed[7] & fmt::format_mask;
-        const int level_format = cfg.level >= misa77::config::entropy_lb ? 2
-                                 : cfg.level >= misa77::config::heavy_lb ? 1
-                                                                         : 0;
+        const int level_format = cfg.level >= 11 ? 2 : cfg.level == 6 ? 1 : 0;
         if (stream_format != level_format)
         {
             std::fprintf(stderr,
@@ -202,8 +200,10 @@ namespace
     {
         bool ok = true;
         const int8_t top_level = fmt::top_level;
-        for (int8_t level = misa77::config::min_level; level <= top_level; ++level)
+        for (int8_t level = misa77::config::min_lz_level; level <= top_level; ++level)
         {
+            if (not misa77::config::valid_level(level))
+                continue;
             char lname[96];
             std::snprintf(lname, sizeof(lname), "%s@L%d", name, int(level));
             ok = run_one_with(input,
@@ -581,8 +581,10 @@ namespace
         const std::vector<isa_entry> isas = runnable_isas();
         const int8_t top = fmt::top_level;
 
-        for (int lvl = misa77::config::min_level; lvl <= top; ++lvl)
+        for (int lvl = misa77::config::min_lz_level; lvl <= top; ++lvl)
         {
+            if (not misa77::config::valid_level(lvl))
+                continue;
             ++stats.total;
             bool ok = true;
             const misa77::config cfg{static_cast<int8_t>(lvl)};
@@ -1020,7 +1022,7 @@ namespace
     // --- Entropy format: compress() refuses a destination below compress_bound ---
     void run_entropy_bound(Stats& stats)
     {
-        const misa77::config cfg(misa77::config::entropy_lb);
+        const misa77::config cfg(misa77::config::max_elz_level);
         for (const size_t n : {size_t(0), size_t(100), size_t(129), size_t(5000), size_t(300000)})
         {
             ++stats.total;
@@ -1046,6 +1048,23 @@ namespace
     }
 } // namespace
 
+// --- A level outside the two valid ranges: compress_bound() and compress() return 0 ---
+static void run_invalid_levels(Stats& stats)
+{
+    const std::vector<uint8_t> input(1000, 0x5A);
+    std::vector<uint8_t> dst(4096);
+    for (const int lvl : {-128, -1, 0, 7, 10, 14, 127})
+    {
+        ++stats.total;
+        const misa77::config cfg{static_cast<int8_t>(lvl)};
+        if (misa77::compress_bound(input.size(), cfg) != 0 or
+            misa77::compress(input.data(), input.size(), dst.data(), dst.size(), cfg) != 0)
+            std::fprintf(stderr, "[invalid-level %d] FAIL: accepted\n", lvl);
+        else
+            ++stats.passed;
+    }
+}
+
 int main(int argc, char** argv)
 {
     Stats stats;
@@ -1053,6 +1072,7 @@ int main(int argc, char** argv)
     run_heavy_handbuilt(stats);
     run_entropy_handbuilt(stats);
     run_entropy_bound(stats);
+    run_invalid_levels(stats);
 
     // --- Edge cases / small-mode boundary (<= small_lim is stored raw) ------
     run_one({}, "empty", stats);

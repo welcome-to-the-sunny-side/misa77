@@ -220,6 +220,8 @@ This produces the `misa` CLI at `build/misa`. For a binary tuned to the machine 
 ctest --test-dir build
 ```
 
+ADD NOTE ABOUT THE LINK ORDER HERE!!!
+
 ## Library Usage
 
 The build produces a static library (CMake target `misa77::misa77`) with a small C++ API in `misa77/misa77.h`. The easiest integration is a git submodule (or CMake `FetchContent`) plus:
