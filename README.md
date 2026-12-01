@@ -8,7 +8,7 @@ misa77 is an LZ-based compressor that targets the write-once, read-many niche. I
 
 Slow compression is the obvious tradeoff that we make to achieve the above.
 
-Decompression is always safe as of v0.8.0, i.e. the decompressor is guaranteed to exit gracefully (terminate, and not access out-of-bounds memory or engage in any other UB) in the case of corrupt/malicious input.
+Decompression is guaranteed to be safe in the case of corrupt/malicious input (i.e. the decompressor terminates gracefully, and does not access out-of-bounds memory or engage in any other UB) .
 
 ## Benchmarks
 
