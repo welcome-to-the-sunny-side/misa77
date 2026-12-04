@@ -32,10 +32,6 @@ namespace misa77
         // (`raw file size <= small_lim`) => small mode, we just write the raw bytes.
         inline constexpr uint32_t small_lim = 32;
 
-        // When we find a match, we check `lookahead` positions ahead for a potentially better
-        // match.
-        inline constexpr uint64_t lookahead = 2;
-
         // The distance in bytes by which the start of the active hashtable window lags the pointer.
         // Don't set this too high, as there were a lot of matches for dis in [32, 512].
         inline constexpr uint64_t hashtab_lag = 32;

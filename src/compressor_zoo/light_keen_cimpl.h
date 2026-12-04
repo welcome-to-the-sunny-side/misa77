@@ -64,6 +64,10 @@ namespace misa77
         // We ideally want to keep literal length `<= fire_at`
         constexpr uint64_t fire_at = 6;
 
+        // When we find a match, we check `lookahead` positions ahead for a potentially better
+        // match.
+        constexpr uint64_t lookahead = 2;
+
         // Don't look further ahead once you have a match `>= la_gate`
         constexpr uint64_t la_gate = 16;
 

@@ -34,10 +34,10 @@ This corpus can be found [here](https://sun.aei.polsl.pl//~sdeor/corpus/silesia.
 
 The takeaway is that levels 3-6 dominate LZ4 (and other codecs in this class) on decode speed. Level 6 in particular gets smaller ratios and decodes ~2x faster (...and encodes much slower). Levels 11-13 get ratios similar to those of zstd's levels 11 to 22, while decoding about 2.5 to 3 times faster.
 
-Note: lzbench lists misa77 as two codecs, as its levels are not contiguous. `misa77` is levels 1 to 6 and `misa77ec` is levels 11 to 13.
-
 <details>
 <summary>Table: silesia.tar (Intel)</summary>
+
+Note: lzbench lists misa77 as two codecs, as its levels are not contiguous. `misa77` is levels 1 to 6 and `misa77ec` is levels 11 to 13.
 
 | Compressor name     | Compression | Decompress. | Ratio | Filename    |
 | ------------------- | ----------- | ----------- | ----- | ----------- |
