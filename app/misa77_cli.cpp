@@ -390,6 +390,30 @@ namespace
         }
     }
 
+    // `misa list FILE`: what a `.misa77` holds, read from its container header and the stream's
+    // own header, without decompressing. The format stores no checksum and no dictionary, so
+    // those two columns stay empty.
+    void list_file(const std::string& path)
+    {
+        const Mapping in(path);
+        const uint8_t* data = in.data();
+        if (in.size() < HEADER_SIZE + 8)
+            die("'" + path + "' is too short to be a misa77 file");
+        if (std::memcmp(data, MAGIC, 4) != 0)
+            die("'" + path + "' is not a misa77 file (bad magic)");
+        if (data[4] != VERSION_LIGHT and data[4] != VERSION_HEAVY and data[4] != VERSION_ENTROPY)
+            die("unsupported misa77 version " + std::to_string(int(data[4])) + " (this build reads v" +
+                std::to_string(int(VERSION_LIGHT)) + ", v" + std::to_string(int(VERSION_HEAVY)) + " and v" +
+                std::to_string(int(VERSION_ENTROPY)) + ")");
+
+        const uint64_t packed = in.size(), unpacked = misa77::decompressed_size(data + HEADER_SIZE);
+        std::printf("%16s %16s %8s %10s %9s   %s\n", "Compressed", "Uncompressed", "Ratio", "Checksum", "Dict ID", "Filename");
+        std::printf("%16s %16s %8s %10s %9s   %s\n",
+                    with_commas(packed).c_str(), with_commas(unpacked).c_str(),
+                    packed ? fixed(double(unpacked) / double(packed), 2).c_str() : "-", "-", "-",
+                    fs::path(path).filename().string().c_str());
+    }
+
     // ---- args ----
 
     int parse_level_int(std::string_view s, std::string_view whole)
@@ -444,6 +468,7 @@ namespace
               "  misa compress    [OPTIONS] FILE     compress FILE -> FILE.misa77\n"
               "  misa decompress  [OPTIONS] FILE     decompress FILE (a .misa77) -> FILE\n"
               "  misa bench       [OPTIONS] FILE     time FILE in memory (writes nothing)\n"
+              "  misa list        FILE               print what a .misa77 file holds (writes nothing)\n"
               "  misa help | misa version\n\n"
               "COMPRESS / DECOMPRESS OPTIONS\n"
               "  -o, --output PATH   output path (default derived from FILE)\n"
@@ -493,7 +518,8 @@ namespace
         {
             Compress,
             Decompress,
-            Bench
+            Bench,
+            List
         } which;
         if (cmd == "compress" || cmd == "c")
             which = Cmd::Compress;
@@ -501,6 +527,8 @@ namespace
             which = Cmd::Decompress;
         else if (cmd == "bench" || cmd == "b")
             which = Cmd::Bench;
+        else if (cmd == "list" || cmd == "l")
+            which = Cmd::List;
         else
             die("unknown command '" + std::string(cmd) + "' (try: misa help)");
 
@@ -551,10 +579,17 @@ namespace
             die("--time applies only to 'misa bench'");
         if (which == Cmd::Bench && (have_output || force || verbose))
             die("'misa bench' writes no file: -o, -f and -v do not apply");
+        if (which == Cmd::List && (have_output || force || verbose || have_level || have_time))
+            die("'misa list' prints a header and writes nothing: -o, -f, -v, --level and --time do not apply");
 
         if (which == Cmd::Bench)
         {
             bench(input, bench_lo, bench_hi, bench_s);
+            return 0;
+        }
+        if (which == Cmd::List)
+        {
+            list_file(input);
             return 0;
         }
 

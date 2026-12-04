@@ -312,11 +312,12 @@ The experimental modes are declared in `misa77/experimental.h`, with usage docum
 
 ## CLI Usage
 
-`misa` is a single, dependency-free binary with two file-based subcommands, and a benchmark mode. It operates on single files only (there's no directory or pipe support, so `tar` first if you need those).
+`misa` is a single, dependency-free binary with two file-based subcommands, a benchmark mode and a listing. It operates on single files only (there's no directory or pipe support, so `tar` first if you need those).
 
 ```sh
 misa compress   FILE          # -> FILE.misa77
 misa decompress FILE.misa77   # -> FILE
+misa list       FILE          # what the file holds, read from its headers
 ```
 
 `misa compress` takes `-l N` / `--level N` to pick the compression level (default is 3). Everywhere, `-o PATH` sets the output path and `-f` overwrites without asking.
@@ -327,6 +328,14 @@ misa decompress enwik8.misa77 -f         # back to enwik8
 ```
 
 `misa bench FILE` compresses and decompresses a file in memory, and prints the sizes and throughput of each level (nothing is written to disk). `-l N` or `-l A:B` restricts it to one level or a range of levels, and `-t SECONDS` sets how long decompression is timed for at each level (default 3). Compression is timed over a single pass (as it's quite slow anyway), and decompression over the fastest of multiple passes.
+
+`misa list FILE` prints one row for a `.misa77`: its compressed size, the size it decompresses to, the ratio of the two, and the file name. Both sizes come from the container header and the stream's own header, so nothing is decompressed. The format carries no checksum and no dictionary, so those two columns are always `-`.
+
+```sh
+$ misa c misc/BENCHMARKS.md && misa l misc/BENCHMARKS.md.misa77
+      Compressed     Uncompressed    Ratio   Checksum   Dict ID   Filename
+           6,992           17,085     2.44          -         -   BENCHMARKS.md.misa77
+```
 
 ```sh
 $ misa bench -l 1:3 silesia.tar
