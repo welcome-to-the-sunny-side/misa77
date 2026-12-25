@@ -310,6 +310,27 @@ Two things to keep in mind:
 
 The experimental modes are declared in `misa77/experimental.h`, with usage documented in comments (these keep changing frequently so I don't wanna "formally" document them here just yet). You probably shouldn't be using them anyway.
 
+### C interface
+
+C programs and FFI users can include `misa77/misa77_c.h`. The functions are named after the C++ ones with a `misa77_` prefix, and the level is a plain `int`:
+
+```c
+#include <misa77/misa77_c.h>
+
+/* compress: returns 0 on failure */
+uint64_t bound = misa77_compress_bound(input_size, 3);
+uint8_t* compressed = malloc(bound);
+uint64_t csize = misa77_compress(input, input_size, compressed, bound, 3);
+
+/* decompress: csize must be at least 8 here, and check original_size before allocating if the input is untrusted */
+uint64_t original_size = misa77_decompressed_size(compressed);
+uint64_t cap = misa77_decompressed_buffer_bound(original_size);
+uint8_t* output = malloc(cap);
+uint64_t written = misa77_decompress(compressed, csize, output, cap);
+```
+
+Since the library itself is in C++, it needs the C++ runtime. If you link the static library into a C program, do the final link with g++ or clang++ instead of gcc or clang (in CMake, add `CXX` to your project's languages). This isn't required for FFI, and you should just use the shared library (use `-DBUILD_SHARED_LIBS=ON` to produce it).
+
 ## CLI Usage
 
 `misa` is a single, dependency-free binary with two file-based subcommands, and a benchmark mode. It operates on single files only (there's no directory or pipe support, so `tar` first if you need those).
@@ -365,6 +386,7 @@ Lastly, the following models helped a *lot* with every step of the process, incl
 - Claude Opus 5
 - Claude Opus 5.5
 - Claude Fable 5.2
+- Claude Opus 5.6
 
 ## License
 

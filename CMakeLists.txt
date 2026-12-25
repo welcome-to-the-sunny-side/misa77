@@ -68,6 +68,7 @@ add_library(misa77
     src/compress_dispatch.h
     src/compress.cpp
     src/decompress.cpp
+    src/misa77_c.cpp
     src/isa/lib_sse2.h
     src/isa/lib_avx2.h
     src/isa/lib_neon.h
@@ -214,4 +215,11 @@ if(MISA77_BUILD_TESTS)
     # the hand-built heavy and entropy streams need the codebooks
     target_include_directories(misa77_roundtrip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     add_test(NAME roundtrip COMMAND misa77_roundtrip)
+
+    # the C interface, compiled as C and linked with the C++ driver
+    enable_language(C)
+    add_executable(misa77_c_api tests/c_api.c)
+    set_target_properties(misa77_c_api PROPERTIES LINKER_LANGUAGE CXX)
+    target_link_libraries(misa77_c_api PRIVATE misa77)
+    add_test(NAME c_api COMMAND misa77_c_api)
 endif()
