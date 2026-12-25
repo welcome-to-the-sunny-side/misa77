@@ -331,6 +331,13 @@ uint64_t written = misa77_decompress(compressed, csize, output, cap);
 
 Since the library itself is in C++, it needs the C++ runtime. If you link the static library into a C program, do the final link with g++ or clang++ instead of gcc or clang (in CMake, add `CXX` to your project's languages). This isn't required for FFI, and you should just use the shared library (use `-DBUILD_SHARED_LIBS=ON` to produce it).
 
+### Ports
+
+These are independent implementations by other people (I don't maintain or test them), so check which misa77 version they support:
+
+- Rust: [imazen/misa77](https://github.com/imazen/misa77), [rektide/misa77-rs](https://github.com/rektide/misa77-rs), [paddor/m77rip](https://github.com/paddor/m77rip)
+- Go: [shibukawa/misa77-go](https://github.com/shibukawa/misa77-go)
+
 ## CLI Usage
 
 `misa` is a single, dependency-free binary with two file-based subcommands, and a benchmark mode. It operates on single files only (there's no directory or pipe support, so `tar` first if you need those).
