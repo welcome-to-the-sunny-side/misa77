@@ -1,4 +1,4 @@
-# misa77 (0.9.0)
+# misa77 (0.9.1)
 
 misa77 is an LZ-based compressor that targets the write-once, read-many niche. In particular, it aims to satisfy the following criteria:
 
