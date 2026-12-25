@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define CHECK(x)                                                                      \
-    do                                                                               \
+    do                                                                                \
     {                                                                                 \
         if (!(x))                                                                     \
         {                                                                             \
