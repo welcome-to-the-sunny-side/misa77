@@ -5,14 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define CHECK(x)                                                                                                       \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        if (!(x))                                                                                                      \
-        {                                                                                                              \
-            fprintf(stderr, "c_api: line %d: %s (level %d)\n", __LINE__, #x, level);                                   \
-            return 1;                                                                                                  \
-        }                                                                                                              \
+#define CHECK(x)                                                                      \
+    do                                                                               \
+    {                                                                                 \
+        if (!(x))                                                                     \
+        {                                                                             \
+            fprintf(stderr, "c_api: line %d: %s (level %d)\n", __LINE__, #x, level);  \
+            return 1;                                                                 \
+        }                                                                             \
     } while (0)
 
 int main(void)
