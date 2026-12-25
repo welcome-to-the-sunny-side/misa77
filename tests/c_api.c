@@ -40,7 +40,8 @@ int main(void)
         CHECK(comp != NULL);
         len = misa77_compress(src, sizeof src, comp, bound, level);
         CHECK(len > 0 && len <= bound);
-        CHECK(misa77_decompressed_size(comp, len, &size) == 1 && size == sizeof src);
+        size = misa77_decompressed_size(comp);
+        CHECK(size == sizeof src);
         CHECK(misa77_decompressed_buffer_bound(size) >= size);
         CHECK(misa77_decompressed_buffer_bound(size) <= sizeof out);
         CHECK(misa77_decompress(comp, len, out, misa77_decompressed_buffer_bound(size)) == sizeof src);
@@ -61,8 +62,8 @@ int main(void)
         level = levels[k];
         CHECK(misa77_compress_bound(0, level) <= sizeof comp);
         len = misa77_compress(src, 0, comp, sizeof comp, level);
-        CHECK(len > 0);
-        CHECK(misa77_decompressed_size(comp, len, &size) == 1 && size == 0);
+        CHECK(len >= 8);
+        CHECK(misa77_decompressed_size(comp) == 0);
         CHECK(misa77_decompress(comp, len, out, sizeof out) == 0);
     }
 
@@ -74,7 +75,6 @@ int main(void)
     }
     level = 259;
     CHECK(misa77_compress(src, 100, out, sizeof out, level) == 0);
-    CHECK(misa77_decompressed_size(src, 7, &size) == 0);
 
     puts("c_api OK");
     return 0;

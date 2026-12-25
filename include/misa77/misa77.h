@@ -71,7 +71,7 @@ namespace misa77
     // requires the size of the buffer to be >= 8.
     uint64_t decompressed_size(const uint8_t* src);
 
-    // Minimum size of buffer required to decompress a compressed file that corresponds to an
+    // Returns minimum size of buffer required to decompress a compressed file that corresponds to an
     // original file of `src_size` bytes.
     // Usage: decompressed_buffer_bound(decompressed_size(src))
     uint64_t decompressed_buffer_bound(uint64_t src_size);

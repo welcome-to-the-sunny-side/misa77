@@ -56,6 +56,21 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+  # The C interface through the shared library, which is what FFI users load.
+  c-interface:
+    name: linux-shared-c-api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that the header is valid C89
+        run: gcc -std=c89 -pedantic -Wall -Wextra -Werror -fsyntax-only -x c include/misa77/misa77_c.h
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+      - name: Build
+        run: cmake --build build -j --target misa77_c_api
+      - name: Test
+        run: ctest --test-dir build -R c_api --no-tests=error --output-on-failure
+
   sanitizers:
     name: linux-clang-asan-ubsan
     runs-on: ubuntu-latest

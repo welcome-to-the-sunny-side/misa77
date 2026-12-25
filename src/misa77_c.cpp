@@ -49,21 +49,19 @@ extern "C"
         }
     }
 
-    int misa77_decompressed_size(const uint8_t* src, uint64_t src_size, uint64_t* size)
+    uint64_t misa77_decompressed_size(const uint8_t* src)
     {
-        if (src_size < 8)
-            return 0;
-        *size = misa77::decompressed_size(src);
-        return 1;
+        return misa77::decompressed_size(src);
     }
 
-    uint64_t misa77_decompressed_buffer_bound(uint64_t size)
+    uint64_t misa77_decompressed_buffer_bound(uint64_t src_size)
     {
-        return misa77::decompressed_buffer_bound(size);
+        return misa77::decompressed_buffer_bound(src_size);
     }
 
     uint64_t misa77_decompress(const uint8_t* src, uint64_t src_size, uint8_t* dst, uint64_t dst_cap)
     {
+        // Entropy levels allocate memory
         try
         {
             return misa77::decompress(src, src_size, dst, dst_cap);
